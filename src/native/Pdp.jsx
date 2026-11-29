@@ -27,7 +27,7 @@ export default function Pdp({ c, bag, setBag }) {
   const next = () => setI(k => (k + 1) % N);
   const vid = (src, poster, label) => <video key={src} src={src} poster={poster} muted playsInline autoPlay preload="auto" aria-label={label} onEnded={next} onError={() => setTimeout(next, 4000)} />;
   const slides = [
-    vid('/product-green.mp4', '/product-green.jpg', 'Circaden bottle floating, video'),
+    vid('/hero-bottle-d.mp4', '/hero-bottle-d.jpg', 'Circaden bottle on a wooden table, video'),
     vid('/product-navy.mp4', '/product-navy.jpg', 'Circaden bottle on a stone pedestal, video'),
     <div key="cap" className="pd-ill-wrap">{vid('/capsule-explainer.mp4', '/capsule-sage.jpg', 'Illustration of a capsule opening, video')}</div>,
     <img key="pack" src="/box-front.png" alt="Circaden box, front" className="pd-contain" />,

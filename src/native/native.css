@@ -107,3 +107,6 @@ main#main.nxs-sci{padding-bottom:104px}
 .pd-media .pd-turn:has(>.pd-own){grid-template-columns:1fr;margin-top:0}
 .pd-media .pd-turn>.pd-own{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:18px}
 .pd-ph{width:100%;aspect-ratio:4/3;max-height:70vh;border-radius:18px;background:#eef0e8}
+.pd-media .pd-turn{grid-template-columns:1fr;margin-top:0}
+.pd-media .pd-turn>video,.pd-media .pd-turn>.pd-ill-wrap,.pd-media .pd-turn>.pd-contain{width:100%}
+.pd-media .pd-turn>video{display:block;height:auto;border-radius:18px}
