@@ -317,3 +317,6 @@ footer.nf{background:#1c3a13;color:#f4f1e6;padding:0}
 .nf-band span{font-size:27vw;line-height:1.05;height:.78em;overflow:visible;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(244,241,230,.28);white-space:nowrap;margin-bottom:10px;user-select:none}
 .nf-band small{font-size:13px;opacity:.7}
 @media(min-width:900px){.nf-in{grid-template-columns:1.15fr 1.5fr;padding:56px max(40px,calc(50% - 720px + 40px)) 96px;gap:80px}.nf-cols{grid-template-columns:repeat(4,1fr);gap:40px 24px;padding-top:6px}.nf-band{min-height:320px;padding-bottom:28px}.nf-band span{font-size:24vw}}
+
+/* Clearance so the host fixed bottom-right badge never covers the footer last line. */
+.nf::after{content:"";display:block;height:64px}
