@@ -4,31 +4,31 @@ export const INFO = {
     intro: 'Circaden ships in protective, plain outer packaging. Here is how delivery works, from checkout to your doorstep.',
     rows: [
       ['Where we deliver', 'We deliver across India to any PIN code served by our courier partners. Enter your PIN code at checkout and we will confirm whether it can be served before you pay.'],
-      ['How long it takes', 'Orders are packed and dispatched within 2 business days. Standard delivery then takes 3 to 7 business days depending on where you live. Remote locations can take a little longer, and the estimate at checkout will say so.'],
-      ['What it costs', 'Delivery is free on orders above Rs 999. Below that, a flat delivery charge is shown at checkout before you pay. There are no hidden handling fees.'],
-      ['Tracking', 'When your order ships, we send an email and SMS with a tracking link. You can also follow it on the Track order page.'],
-      ['If nobody is home', 'The courier will try again, usually the next business day. If a delivery cannot be completed after the attempts, the parcel returns to us and we will contact you to arrange a second dispatch.'],
+      ['How long it takes', 'Dispatch and delivery times will be confirmed before ordering opens. The estimate at checkout will show the expected time for your PIN code.'],
+      ['What it costs', 'Delivery charges will be confirmed before ordering opens. Any charge is shown at checkout before you pay.'],
+      ['Tracking', 'When your order ships, we send a tracking link. You can also follow it on the Track order page.'],
+      ['If nobody is home', 'If nobody is home, the courier will try again. If a delivery cannot be completed, the parcel returns to us and we will contact you to arrange a second dispatch. Exact attempt rules will be confirmed before ordering opens.'],
       ['Keep it cool and dry', 'Store Circaden in a cool, dry place away from direct sunlight, and keep it out of reach of children. If a parcel arrives visibly damaged or opened, do not use the product and contact us.']
     ], link: ['/returns', 'Returns and refunds'] },
   '/returns': { tag: 'Returns', title: 'If something is not right, we will fix it.', policy: true,
     intro: 'A short, plain policy. If your order arrives damaged, wrong or expired, we replace it or refund you.',
     rows: [
-      ['Damaged, wrong or expired items', 'Tell us within 7 days of delivery and send a photo of the item and the outer package. We will send a replacement or refund the full amount, including delivery, at no cost to you.'],
-      ['Change of mind', 'For hygiene and safety, we cannot take back an opened supplement. An unopened, sealed pack can be returned within 7 days of delivery. The return courier cost is yours unless the item was faulty.'],
-      ['How to start a return', 'Write to us from the Contact page with your order number and a short description. We reply within 2 business days with the next step.'],
-      ['When you get your money back', 'Approved refunds go back to the original payment method within 5 to 7 business days of us receiving the return or approving the claim. Your bank may take a few more days to show it.'],
-      ['Cancelling an order', 'You can cancel any order before it is dispatched, and we will refund it in full. Once an order has shipped, the returns policy above applies.'],
+      ['Damaged, wrong or expired items', 'Tell us as soon as you can after delivery and send a photo of the item and the outer package. We will help with a replacement or refund, as set out in the final terms confirmed before ordering opens.'],
+      ['Change of mind', 'For hygiene and safety, we cannot take back an opened supplement. Terms for unopened packs, the return window and return delivery costs will be confirmed before ordering opens.'],
+      ['How to start a return', 'Write to us from the Contact page with your order number and a short description. We reply with the next step.'],
+      ['When you get your money back', 'Refund method and timing will be confirmed in the final terms before ordering opens.'],
+      ['Cancelling an order', 'Cancellation terms will be confirmed before ordering opens. If you need help with an order, write to us from the Contact page.'],
       ['Talk to a professional first', 'Circaden is a supplement, not a medicine. If you are unsure whether it suits you, speak to a doctor or pharmacist before taking it. This does not affect your rights under this policy.']
     ], link: ['/shipping', 'Delivery details'] },
   '/track-order': { tag: 'Order status', title: 'Follow your order, step by step.', policy: false,
     intro: 'Every NextYou order moves through the same five steps. Here is what each one means, and what to do if something looks stuck.',
     rows: [
       ['Order confirmed', 'We have your order and payment, and you have an order number by email.'],
-      ['Packed', 'Your Circaden is checked and sealed. This normally happens within 2 business days.'],
-      ['Shipped', 'The courier has the parcel. You get a tracking link by email and SMS.'],
+      ['Packed', 'Your Circaden is checked and sealed.'],
+      ['Shipped', 'The courier has the parcel. You get a tracking link.'],
       ['Out for delivery', 'The parcel is on the courier\u2019s last-mile route. Keep your phone nearby, since the courier may call.'],
-      ['Delivered', 'The parcel has reached you. If something is wrong, tell us within 7 days.'],
-      ['If tracking looks stuck', 'Couriers sometimes skip a scan. If a status has not changed in 3 business days, write to us from the Contact page with your order number and we will chase it.']
+      ['Delivered', 'The parcel has reached you. If something is wrong, tell us from the Contact page.'],
+      ['If tracking looks stuck', 'Couriers sometimes skip a scan. If a status has not changed for a while, write to us from the Contact page with your order number and we will chase it.']
     ], link: ['/shipping', 'Delivery details'] },
 };
 export const QUALITY = {
@@ -83,7 +83,7 @@ export const FAQ = [
   ['How do I take it?', 'Follow the directions on the pack. Take it in the evening and do not exceed the recommended daily usage. Speak to a doctor or pharmacist first if you take medicines or have a health condition.'],
   ['Is it a medicine?', 'No. Circaden is a supplement and is not for medicinal use. It does not diagnose, treat or prevent any disease.'],
   ['Who should check with a professional first?', 'Anyone who is pregnant or nursing, taking medicines, or living with a health condition. Magnesium can interact with some medicines. Circaden is not intended for children.'],
-  ['How long does delivery take?', 'Orders dispatch within 2 business days and usually arrive in 3 to 7 business days anywhere in India. See the Delivery page for details.'],
-  ['What if my order arrives damaged?', 'Tell us within 7 days with a photo and we will replace it or refund you. The Returns page explains the steps.'],
+  ['How long does delivery take?', 'Dispatch and delivery times will be confirmed before ordering opens. See the Delivery page for details.'],
+  ['What if my order arrives damaged?', 'Tell us with a photo and we will help with a replacement or refund, as set out in the final terms. The Returns page explains the steps.'],
   ['Where can I read more about the ingredients?', 'The Journal article \u201cThree ingredients, one nightly serving\u201d explains each one and links to its sources.']
 ];
