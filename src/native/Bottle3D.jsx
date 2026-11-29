@@ -24,10 +24,10 @@ function labelTexture(facts) {
   ctr('CIRCADEN', cx, 300, `500 74px ${F}`, GOLD, 8);
   g.fillStyle = NAVY; g.beginPath(); g.roundRect(60, 335, 392, 44, 22); g.fill();
   ctr('SLEEP ARCHITECTURE & RECOVERY FORMULA', cx, 364, `500 14px ${F}`, '#fff', 1);
-  [['Magnesium Bisglycinate', 'Muscle & Nervous System Support*'], ['L-Theanine', 'Relaxation & Calm*'], ['Melatonin', 'Sleep Support*']].forEach(([a, b], i) => {
+  [['Magnesium Bisglycinate', '1,000 mg (elemental Magnesium 110 mg)'], ['L-Theanine', '200 mg'], ['Melatonin', '2 mg']].forEach(([a, b], i) => {
     const y = 450 + i * 90;
     g.strokeStyle = NAVY; g.lineWidth = 2; g.beginPath(); g.arc(92, y - 10, 20, 0, 7); g.stroke();
-    left(a, 130, y - 8, `600 22px ${F}`, NAVY); left(b, 130, y + 20, `400 16px ${F}`, '#444');
+    left(a, 130, y - 8, `600 22px ${F}`, NAVY); left(b, 130, y + 20, `400 15px ${F}`, '#444');
   });
   // panel 1: side (512-1024)
   cx = 768;
@@ -52,8 +52,6 @@ function labelTexture(facts) {
     if (s) left('(elemental Magnesium 110 mg)'.replace(/.*/, s.startsWith('elemental') ? `providing ${s}` : s), x0 + 14, y + 28, `400 15px ${F}`, '#000');
     g.fillStyle = '#000'; g.fillRect(x0, y + 44, x1 - x0, 1.5);
   });
-  left('[Directions, warnings and other label text', x0, 580, `400 13px ${F}`, '#555');
-  left(' pending final approved label]', x0, 598, `400 13px ${F}`, '#555');
   // panel 3: side 2 (1536-2048)
   cx = 1792;
   ctr('FOOD SUPPLEMENT', cx, 260, `600 26px ${F}`, NAVY, 4);
