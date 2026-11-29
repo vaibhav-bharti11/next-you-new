@@ -7,8 +7,7 @@ export const INFO = {
       ['How long it takes', 'Dispatch and delivery times will be confirmed before ordering opens. The estimate at checkout will show the expected time for your PIN code.'],
       ['What it costs', 'Delivery charges will be confirmed before ordering opens. Any charge is shown at checkout before you pay.'],
       ['Tracking', 'When your order ships, we send a tracking link. You can also follow it on the Track order page.'],
-      ['If nobody is home', 'If nobody is home, the courier will try again. If a delivery cannot be completed, the parcel returns to us and we will contact you to arrange a second dispatch. Exact attempt rules will be confirmed before ordering opens.'],
-      ['Keep it cool and dry', 'Store Circaden in a cool, dry place away from direct sunlight, and keep it out of reach of children. If a parcel arrives visibly damaged or opened, do not use the product and contact us.']
+      ['If nobody is home', 'What happens when a delivery cannot be completed will be confirmed before ordering opens.'],
     ], link: ['/returns', 'Returns and refunds'] },
   '/returns': { tag: 'Returns', title: 'If something is not right, we will fix it.', policy: true,
     intro: 'A short, plain policy. If your order arrives damaged, wrong or expired, we replace it or refund you.',
