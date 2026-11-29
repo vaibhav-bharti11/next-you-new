@@ -23,7 +23,7 @@ export function Journal(p) {
   </main></Shell>;
 }
 
-const ARTFIG = { 'the-evening-transition': 0, 'inside-circaden': 1 };
+const ARTFIG = { 'the-evening-transition': 0, 'inside-circaden': 1, 'understanding-transparency': 2 };
 export function Article({ slug, ...p }) {
   const a = articles.find(x => x.slug === slug);
   useHead(a ? { title: a.title + ' | NextYou Journal', description: a.intro, path: '/journal/' + slug } : { title: seoFor('journal').title, description: seoFor('journal').description, path: '/journal' });
