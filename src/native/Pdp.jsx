@@ -47,7 +47,7 @@ export default function Pdp({ c, bag, setBag }) {
             <h1>{c.productName}<sup>™</sup></h1>
             <p className="pd-tag">{c.productTag}</p>
             <p>{c.productIntro}</p>
-            <p className="pd-price" style={c.ready === false ? { visibility: 'hidden' } : undefined}>{c.compareAt && <s style={{ opacity: .55, marginRight: 8 }}>{c.compareAt}</s>}{c.price}{c.badge && <em className="pd-badge">{c.badge}</em>}</p>
+            <p className="pd-price" style={!PRODUCT.ready ? { visibility: 'hidden' } : undefined}>{PRODUCT.compareAt && <s style={{ opacity: .55, marginRight: 8 }}>{PRODUCT.compareAt}</s>}{PRODUCT.price}{PRODUCT.badge && <em className="pd-badge">{PRODUCT.badge}</em>}</p>
             <button className="sd-btn dark pd-cta nx-disabled" disabled>{T('pdp.unavailableButton')}</button>
             <p className="pd-save"><a href="/account?save=circaden">{T('pdp.wishlistLink')}</a></p>
             <p className="pd-fine">{T('pdp.previewNote')}</p>
