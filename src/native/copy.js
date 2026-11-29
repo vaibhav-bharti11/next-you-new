@@ -30,26 +30,18 @@ export const INFO = {
       ['Delivered', 'The parcel has reached you. If something is wrong, tell us within 7 days.'],
       ['If tracking looks stuck', 'Couriers sometimes skip a scan. If a status has not changed in 3 business days, write to us from the Contact page with your order number and we will chase it.']
     ], link: ['/shipping', 'Delivery details'] },
-  '/account': { tag: 'Account', title: 'Your account, kept simple.', policy: false,
-    intro: 'A NextYou account keeps the practical things in one place, so reordering takes a minute.',
-    rows: [
-      ['Your orders', 'See current and past orders, download invoices and open tracking links.'],
-      ['Saved details', 'Keep your delivery address and contact details so you do not retype them at checkout.'],
-      ['Your bag', 'Your bag is saved in this browser while you shop, so it is still there when you come back.'],
-      ['Your data', 'You decide what we keep. You can ask us to correct or delete your account details at any time. See the privacy policy for the full picture.'],
-      ['Need a hand?', 'The Help page covers common questions, and the Contact page reaches a person.']
-    ], link: ['/privacy-policy', 'Privacy policy'] }
 };
 export const QUALITY = {
   title: 'Quality, explained plainly.',
-  intro: 'Trust in a supplement starts with understanding it. This page explains how to read what is on the pack, and how we present the documents behind a product.',
+  intro: 'Trust in a supplement starts with understanding it. This page explains how to read the Circaden label, how to read a laboratory report, and what to ask of any supplement you buy.',
   rows: [
-    ['The label comes first', 'Every Circaden pack carries the full ingredient list, the serving size and the amount of each active per serving. One serving is two capsules and contains 1,000 mg of magnesium bisglycinate (110 mg of elemental magnesium), 200 mg of L-theanine and 2 mg of melatonin.'],
-    ['Named ingredients, named amounts', 'We list each active on its own with its own amount. There are no blends that hide how much of each ingredient is inside.'],
-    ['What a quality document shows', 'A useful document names the product or raw material, the batch, the laboratory, the method, the date and the result. Different documents answer different questions: a supplier specification describes a raw material, and a finished-product report describes a sample of the final product.'],
-    ['How we will present documents', 'When we publish a certificate or report, it will be shown in full, with the batch it covers and who issued it, rather than summarised in a badge. We will not describe a test as completed until the report exists.'],
-    ['Where documentation stands today', 'There are no third-party laboratory reports or certifications published on this site at the moment. This page will list them as they are added.'],
-    ['Ask us', 'If you want to know more about an ingredient, the label or how to read a report, the Help page and the Journal are good places to start, and the Contact page reaches a person.']
+    ['The label comes first', 'Every Circaden pack carries the full ingredient list, the serving size and the amount of each active per serving. One serving is two capsules and contains 1,000 mg of Magnesium Bisglycinate (110 mg of elemental Magnesium), 200 mg of L-Theanine and 2 mg of Melatonin.'],
+    ['Named ingredients, named amounts', 'Circaden has three actives, and each is listed on its own with its own amount. Nothing sits inside a blend that hides how much of each ingredient there is.'],
+    ['Compound versus elemental', 'A magnesium compound and the magnesium inside it are two different numbers. The 1,000 mg on the Circaden label is the weight of Magnesium Bisglycinate. The 110 mg is the magnesium that compound contains. Reference intakes, such as those published by the NIH Office of Dietary Supplements, are expressed as elemental magnesium, so that is the figure to compare.'],
+    ['Per serving, not per capsule', 'Every amount on a supplement panel is per serving, and a serving is often more than one capsule. Check the serving size first. For Circaden it is two capsules.'],
+    ['How to read a laboratory report', 'A useful report names the product or raw material, the batch, the laboratory, the method, the date and the result. Different reports answer different questions: a supplier specification describes a raw material, while a finished-product report describes a sample of the final product. A report with no batch number or no named laboratory tells you very little.'],
+    ['Questions worth asking any brand', 'Which form of each ingredient is used? Is the amount per serving or per capsule? Which batch does a report cover, and who issued it? Is a claim backed by a source you can read? A brand that answers these plainly is easier to trust.'],
+    ['Ask us', 'If you want to know more about an ingredient, the label or how to read a report, the Questions page and the Journal are good places to start, and the Contact page reaches a person.']
   ]
 };
 export const LEGAL = {

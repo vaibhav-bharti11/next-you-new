@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 // Off unless VITE_CMS_CONTENT=1, because the content currently published there
 // predates the supplied Circaden facts and would replace approved copy.
 const ON = import.meta.env.VITE_CMS_CONTENT === '1';
-const BASE = import.meta.env.VITE_SUPABASE_URL || 'https://kisewvontarimskgagnw.supabase.co';
+const BASE = import.meta.env.VITE_SUPABASE_URL || 'https://muupmxjhaxowihmiwedc.supabase.co';
 export default function useCms() {
   const [cms, setCms] = useState(null);
   useEffect(() => {

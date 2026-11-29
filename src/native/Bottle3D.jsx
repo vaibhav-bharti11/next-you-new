@@ -56,13 +56,13 @@ function labelTexture(facts) {
   left(' pending final approved label]', x0, 598, `400 13px ${F}`, '#555');
   // panel 3: side 2 (1536-2048)
   cx = 1792;
-  ctr('60 VEG CAPSULES', cx, 260, `600 26px ${F}`, NAVY, 4);
-  ctr('NUTRACEUTICAL', cx, 305, `400 18px ${F}`, NAVY, 4);
+  ctr('FOOD SUPPLEMENT', cx, 260, `600 26px ${F}`, NAVY, 4);
+  ctr('NIGHTLY FORMULA', cx, 305, `400 18px ${F}`, NAVY, 4);
   ctr('[Batch, expiry and manufacturer', cx, 460, `400 14px ${F}`, '#666');
   ctr('details pending]', cx, 482, `400 14px ${F}`, '#666');
   // bottom band
   g.fillStyle = NAVY; g.fillRect(0, H - 120, W, 120);
-  for (let k = 0; k < 4; k++) ctr('60 VEG CAPSULES   |   NUTRACEUTICAL', 256 + k * 512, H - 52, `500 17px ${F}`, '#fff', 3);
+  for (let k = 0; k < 4; k++) ctr('FOOD SUPPLEMENT   |   NIGHTLY FORMULA', 256 + k * 512, H - 52, `500 17px ${F}`, '#fff', 3);
   const id = g.getImageData(0, 0, W, H), dd = id.data;
   for (let i = 0; i < dd.length; i += 4) { const n = (Math.random() - .5) * 7; dd[i] += n; dd[i + 1] += n; dd[i + 2] += n; }
   g.putImageData(id, 0, 0);

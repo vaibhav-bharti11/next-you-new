@@ -1,4 +1,4 @@
-const url=import.meta.env.VITE_SUPABASE_URL||'https://kisewvontarimskgagnw.supabase.co';
+const url=import.meta.env.VITE_SUPABASE_URL||'https://muupmxjhaxowihmiwedc.supabase.co';
 const safeUrl=value=>{try{const u=new URL(value,location.origin);return u.protocol==='https:'||u.origin===location.origin?u.href:''}catch{return ''}};
 const visible=(entry)=>entry&&entry.is_active!==false&&entry.is_published!==false;
 const el=(tag,attrs,text)=>{const node=document.createElement(tag);Object.entries(attrs||{}).forEach(([k,v])=>node.setAttribute(k,v));if(text)node.textContent=text;return node};

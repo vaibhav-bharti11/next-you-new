@@ -3,7 +3,7 @@ export const articles = [
     slug: 'the-evening-transition', category: 'Rituals', minutes: '4 min read',
     title: 'The hour before bed is a handover.',
     intro: 'Most of us treat sleep as something that starts when the light goes off. It starts earlier, in the quiet gap between the last useful thing you did today and the first thing you will do tomorrow.',
-    image: '/assets/editorial-evening-lamp.jpg', imageAlt: 'Warm bedside light beside a quiet bedroom',
+    image: '/jr-corner.jpg', imageAlt: 'A wool blanket on a wooden stool beside a warm lamp and two closed books against a deep green wall',
     sections: [
       ['Pick one cue and keep it', 'A lamp that replaces the ceiling light. A kettle at the same time each night. The phone charging in another room. The cue matters less than the repetition. A familiar sequence makes it easier to stop thinking of the day as still going.'],
       ['Close the open loops', 'Unfinished tasks are loud at 11 pm. Write tomorrow\u2019s three things on paper, then leave the paper on the desk. It takes two minutes and moves the list out of your head.'],
@@ -17,7 +17,7 @@ export const articles = [
     slug: 'inside-circaden', category: 'Formulation', minutes: '4 min read',
     title: 'Three ingredients, one nightly serving.',
     intro: 'Circaden is built around magnesium bisglycinate, L-theanine and melatonin. Here is what each one is, and what a serving of Circaden contains.',
-    image: '/assets/circaden-open-box.png', imageAlt: 'The Circaden box open beside the bottle',
+    image: '/jr-leaf.jpg', imageAlt: 'A green leaf with fine veins and water droplets in soft daylight',
     sections: [
       ['Magnesium bisglycinate', 'Magnesium is a mineral the body uses in many processes, including regulating muscle and nerve function. Bisglycinate is the form used in Circaden. A serving of Circaden gives 1,000 mg of magnesium bisglycinate, which is 110 mg of elemental magnesium.'],
       ['L-theanine', 'L-theanine is a non-protein amino acid found characteristically in tea plants. A serving of Circaden contains 200 mg.'],
@@ -30,8 +30,7 @@ export const articles = [
     slug: 'understanding-transparency', category: 'Quality', minutes: '4 min read',
     title: 'How to read a supplement label.',
     intro: 'Labels are dense for a reason. Here is a short guide to the parts worth reading slowly, whatever you buy.',
-    image: '/assets/editorial-lab-glassware.jpg', imageAlt: 'Glassware and a pipette on a laboratory bench',
-    imageNote: 'Illustrative laboratory photography, not a NextYou laboratory.',
+    image: '/jr-water.jpg', imageAlt: 'A clear glass pitcher of water on a stone shelf catching window light',
     sections: [
       ['Start with the serving size', 'Every amount on the panel is per serving, and a serving is often more than one capsule. Check the serving size first, then the number of servings in the pack.'],
       ['Look at the form, not only the name', '"Magnesium" tells you little on its own. The form matters, and a good label also says how much elemental magnesium you get. For Circaden that is 110 mg from 1,000 mg of magnesium bisglycinate.'],

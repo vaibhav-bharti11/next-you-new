@@ -9,7 +9,7 @@ let selected = false;
 try { selected = localStorage.getItem('nextyou-preview-selection') === 'yes'; } catch {}
 function renderBag() {
   document.querySelector('#count').textContent = selected ? '1' : '0';
-  document.querySelector('#bag-content').innerHTML = selected ? `<div class="bag-item"><img src="/assets/bottle.png" alt="CIRCADEN"><div><h3>CIRCADEN™</h3><p>Sleep + Recovery · 60 veg capsules</p><button id="remove-item">Remove</button></div></div><p>Explore the CIRCADEN product story.</p><a class="pill" href="/products/circaden">Continue to product</a><p>No payment or order is created here.</p>` : `<p>Your bag is waiting for your next chapter.</p><a class="pill" href="/products/circaden">Explore CIRCADEN</a>`;
+  document.querySelector('#bag-content').innerHTML = selected ? `<div class="bag-item"><img src="/assets/bottle.png" alt="CIRCADEN"><div><h3>CIRCADEN™</h3><p>Sleep + Recovery · Two-capsule serving</p><button id="remove-item">Remove</button></div></div><p>Explore the CIRCADEN product story.</p><a class="pill" href="/products/circaden">Continue to product</a><p>No payment or order is created here.</p>` : `<p>Your bag is waiting for your next chapter.</p><a class="pill" href="/products/circaden">Explore CIRCADEN</a>`;
   document.querySelector('#remove-item')?.addEventListener('click', () => setSelection(false));
 }
 function setSelection(value) { selected=value;try{localStorage.setItem('nextyou-preview-selection',value?'yes':'no')}catch{}renderBag(); }

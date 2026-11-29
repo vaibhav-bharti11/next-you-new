@@ -111,7 +111,7 @@ function renderQuality(main) {
 function renderQuestions(main) {
   const questions = [
     ['What is CIRCADEN?', 'CIRCADEN is NextYou’s sleep and recovery formulation. The supplied brief lists magnesium bisglycinate, L-theanine, and melatonin.'],
-    ['What is in one pack?', 'The supplied packaging shows 60 vegan capsules. A capsule count does not tell you the amount of each ingredient or the serving duration.'],
+    ['What is in one pack?', 'Each serving is two capsules. See the Supplement Facts panel for the amount of each ingredient.'],
     ['What are the ingredient amounts?', 'Per 2-capsule serving, as supplied by NextYou: Magnesium Bisglycinate 1,000 mg (elemental Magnesium 110 mg), L-Theanine 200 mg, Melatonin 2 mg. Directions, warnings and the final panel must be read from the approved product label.'],
     ['How should I take it?', 'Follow the directions on the final product label. Do not use this preview to determine a dose. Ask a doctor or pharmacist whether the product is suitable for you, especially if you take medicines or have a health condition.'],
     ['Is CIRCADEN a medicine or a treatment?', 'This website does not present CIRCADEN as a medicine or as a treatment for a disease. The final regulatory classification and all permitted claims must match the approved packaging and applicable regulations.'],

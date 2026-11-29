@@ -14,7 +14,7 @@ export default function App() {
   if (ALIAS[path]) { if (typeof window !== 'undefined') window.location.replace(ALIAS[path]); return null; }
   if (path === '/proof' || path === '/') return <Proof />;
   if (path === '/cms') { window.location.replace('/admin'); return null; }
-  if (NATIVE.includes(path)) return <NativeRouter path={path} />;
+  if (NATIVE.includes(path) || path.startsWith('/journal/')) return <NativeRouter path={path} />;
   if (path === '/admin' || path.startsWith('/admin/')) return <AdminHost />;
   return <StorefrontHost />;
 }

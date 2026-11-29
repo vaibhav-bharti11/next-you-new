@@ -21,3 +21,15 @@ create index if not exists enquiries_created_idx on public.enquiries (created_at
 alter table public.products add column if not exists sale_price_paise integer check (sale_price_paise is null or sale_price_paise >= 0);
 alter table public.products add column if not exists sale_starts_at timestamptz;
 alter table public.products add column if not exists sale_ends_at timestamptz;
+
+-- Invite claim trigger and the product-media bucket (public read; writes limited by the storage policies above).
+drop trigger if exists claim_admin_invitation on auth.users;
+create trigger claim_admin_invitation after insert or update of email_confirmed_at on auth.users
+for each row execute function public.claim_admin_invitation();
+insert into storage.buckets (id, name, public) values ('product-media', 'product-media', true) on conflict (id) do nothing;
+
+-- The store-api function connects as service_role; make sure it can reach every table and function in this schema.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
