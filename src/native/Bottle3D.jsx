@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
@@ -71,7 +71,7 @@ function labelTexture(facts) {
   return t;
 }
 
-export default function Bottle3D({ facts, auto = true, className = '' }) {
+function Bottle3DInner({ facts, auto = true, className = '' }) {
   const ref = useRef();
   useEffect(() => {
     const el = ref.current;
@@ -122,4 +122,20 @@ export default function Bottle3D({ facts, auto = true, className = '' }) {
     return () => { cancelAnimationFrame(raf); ro.disconnect(); r.dispose(); el.innerHTML = ''; };
   }, []);
   return <div ref={ref} className={'nx-b3d ' + className} role="img" aria-label="Rotatable 3D Circaden bottle. Drag or swipe to turn." />;
+}
+
+// Start the WebGL scene only when the bottle is near the viewport, so the page above it is not blocked by scene setup.
+export default function Bottle3D(props) {
+  const hold = useRef();
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (on) return;
+    const el = hold.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setOn(true); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setOn(true); io.disconnect(); } }, { rootMargin: '300px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [on]);
+  if (on) return <Bottle3DInner {...props} />;
+  return <div ref={hold} className={'nx-b3d ' + (props.className || '')} role="img" aria-label="Rotatable 3D Circaden bottle. Drag or swipe to turn." />;
 }
