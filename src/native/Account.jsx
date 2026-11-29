@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import Shell from './Shell.jsx';
 import useHead from './useHead.js';
 import { T, LIVE, seoFor } from './siteContent.js';
-import { PageArt } from './Editorial.jsx';
 
 const cfg = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -206,10 +205,9 @@ export function AccountV2(p) {
   return <Shell {...p}><main id="main" className="ed"><article className="ed-art ed-contact">
     <span className="ed-tg dark">{T('account.tag')}</span><h1>{T('account.title')}</h1>
     <p className="ed-intro">{T('account.intro')}</p>
-    <div className="ed-arthero" style={{ backgroundImage: 'url(/pg-account.jpg)' }} role="img" aria-label="A wooden peg rail on a sage green wall with a linen cloth and a canvas tote" />
+    <div className="ed-arthero" style={{ backgroundImage: 'url(/pg-account.jpg)', height: 'clamp(110px, 22vw, 180px)', minHeight: 0, aspectRatio: 'auto' }} role="img" aria-label="A wooden peg rail on a sage green wall with a linen cloth and a canvas tote" />
     {!live && <p className="ed-intro">Sign-in is not available on this build.</p>}
     {live && user === undefined && <p className="ed-intro">Checking your session.</p>}
-    <PageArt k="account" part="a" />
     {live && user === null && <form className="ed-form" onSubmit={submit}>
       <label>{T('account.emailLabel')}<input name="email" type="email" required autoComplete="email" /></label>
       <label>{T('account.passwordLabel')}<input name="password" type="password" required minLength="8" autoComplete={mode === 'up' ? 'new-password' : 'current-password'} /></label>
