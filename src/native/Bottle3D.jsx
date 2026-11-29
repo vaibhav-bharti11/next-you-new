@@ -130,7 +130,7 @@ export default function Bottle3D(props) {
     if (on) return;
     const el = hold.current;
     if (!el || typeof IntersectionObserver === 'undefined') { setOn(true); return; }
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setOn(true); io.disconnect(); } }, { rootMargin: '300px 0px' });
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setOn(true); io.disconnect(); } }, { rootMargin: '0px' });
     io.observe(el);
     return () => io.disconnect();
   }, [on]);
