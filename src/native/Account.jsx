@@ -205,7 +205,7 @@ export function AccountV2(p) {
   return <Shell {...p}><main id="main" className="ed"><article className="ed-art ed-contact">
     <span className="ed-tg dark">{T('account.tag')}</span><h1>{T('account.title')}</h1>
     <p className="ed-intro">{T('account.intro')}</p>
-    <div className="ed-arthero" style={{ backgroundImage: 'url(/pg-account.jpg)' }} role="img" aria-label="A wooden peg rail on a sage green wall with a linen cloth and a canvas tote" />
+    {(() => { const x = (LIVE.pageart && LIVE.pageart.account || [])[0]; return x ? <img className="ed-natimg" src={x.image} alt={x.alt} /> : null; })()}
     {!live && <p className="ed-intro">Sign-in is not available on this build.</p>}
     {live && user === undefined && <p className="ed-intro">Checking your session.</p>}
     {live && user === null && <form className="ed-form" onSubmit={submit}>

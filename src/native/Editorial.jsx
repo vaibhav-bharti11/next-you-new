@@ -48,7 +48,7 @@ const HERO = {
   '/returns': ['/pg-returns.jpg', 'An open cardboard box with cream tissue paper and a sprig of leaves'],
   '/track-order': ['/pg-track.jpg', 'A potted olive tree and a woven basket beside a wooden door in morning light'],
 };
-const Hero = ({ h }) => h ? <div className="ed-arthero" style={{ backgroundImage: `url(${h[0]})` }} role="img" aria-label={h[1]} /> : null;
+const Hero = ({ h }) => h ? <img className="ed-natimg" src={h[0]} alt={h[1]} loading="lazy" /> : null;
 export function Info({ path, ...p }) {
   const d = INFO[path];
   useHead({ title: d.title.replace(/\.$/, '') + ' | NextYou', description: d.intro, path });

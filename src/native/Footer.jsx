@@ -17,7 +17,7 @@ export default function Footer() {
           {FOOTER.cols.map(([h, ls]) => (<div key={h}><h4>{h}</h4>{ls.map(([t, u]) => <a key={u} href={u}>{t}</a>)}</div>))}
         </nav>
       </div>
-      <div className="nf-band"><span aria-hidden="true">{T('footer.band')}</span><small>{T('footer.copyright')}</small></div>
+      <div className="nf-band"><img className="nf-bandlogo" src="/nextyou-logo-light.png" alt="" aria-hidden="true" /><small>{T('footer.copyright')}</small></div>
     </footer>
   );
 }
