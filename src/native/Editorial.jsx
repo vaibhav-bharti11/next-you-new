@@ -115,7 +115,7 @@ export function ContactV2(p) {
   return <Shell {...p}><main id="main" className="ed"><article className="ed-art ed-contact">
     <span className="ed-tg dark">{T('contact.tag')}</span><h1>{T('contact.title')}</h1>
     <p className="ed-intro">{T('contact.intro')}</p>
-    <Hero h={['/pg-contact.jpg', 'A wooden desk by a sunlit window with a blank notepad, a mug and a green plant']} />
+    {(() => { const x = (LIVE.pageart && LIVE.pageart.contact || [])[0]; return x ? <img className="ed-natimg" src={x.image} alt={x.alt} /> : null; })()}
     <form className="ed-form" onSubmit={submit}>
       <label>{T('contact.nameLabel')}<input name="name" required autoComplete="name" maxLength="120" /></label><input name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
       <label>{T('contact.emailLabel')}<input name="email" required type="email" autoComplete="email" /></label>
