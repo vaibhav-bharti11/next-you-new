@@ -193,7 +193,7 @@ export function applyMedia() {
     const m = reg.get(o); if (!m) return;
     if (!el.hasAttribute('data-orig-' + attr)) el.setAttribute('data-orig-' + attr, o);
     const want = m.replacement || o; if (el.getAttribute(attr) !== want) { el.setAttribute(attr, want); if (el.tagName === 'VIDEO' && attr === 'src') el.load(); }
-    if (attr === 'src' && el.tagName === 'IMG' && el.getAttribute('alt') !== '' && m.alt && el.getAttribute('alt') !== m.alt) el.setAttribute('alt', m.alt);
+    if (attr === 'src' && el.tagName === 'IMG' && el.getAttribute('alt') !== '' && m.alt && m.alt !== defAlt.get(o) && el.getAttribute('alt') !== m.alt) el.setAttribute('alt', m.alt);
   };
   busy = true;
   document.querySelectorAll('img[src], video[src], video[poster], source[src], [style*="background-image"]').forEach((el) => {

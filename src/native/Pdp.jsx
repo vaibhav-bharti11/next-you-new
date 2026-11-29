@@ -18,6 +18,8 @@ export default function Pdp({ c, bag, setBag }) {
     return () => removeEventListener('scroll', f);
   }, []);
   useHead({ title: seoFor('product').title, description: seoFor('product').description, path: '/products/circaden', json: { '@context': 'https://schema.org', '@type': 'Product', name: 'Circaden', brand: { '@type': 'Brand', name: 'NextYou' }, description: c.productTag } });
+  const [late, setLate] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLate(true), 6000); return () => clearTimeout(t); }, []);
   const [, force] = useState(0);
   useEffect(() => subscribe(() => force((n) => n + 1)), []);
   const own = (PRODUCT.images || []).filter(Boolean);
@@ -30,7 +32,7 @@ export default function Pdp({ c, bag, setBag }) {
     <div key="cap" className="pd-ill-wrap">{vid('/capsule-explainer.mp4', '/capsule-sage.jpg', 'Illustration of a capsule opening, video')}</div>,
     <img key="pack" src="/box-front.png" alt="Circaden box, front" className="pd-contain" />,
   ];
-  const shown = !PRODUCT.ready ? [<div key="ph" className="pd-ph" aria-hidden="true" />] : own.length ? own.map((u, k) => <img key={u + k} src={u} alt={c.productName + ' photo ' + (k + 1)} className="pd-own" />) : slides;
+  const shown = !PRODUCT.ready && !late ? [<div key="ph" className="pd-ph" aria-hidden="true" />] : own.length ? own.map((u, k) => <img key={u + k} src={u} alt={c.productName + ' photo ' + (k + 1)} className="pd-own" />) : slides;
   useEffect(() => { if (own.length ? own.length < 2 : i !== 3) return; const t = setTimeout(next, 5000); return () => clearTimeout(t); }, [i, own.length]);
   const add = () => setBag(bag + 1);
   return (
