@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="nf">
       <div className="nf-in">
         <div className="nf-left">
-          <div className="nf-mark">{T('footer.mark')}<i /></div>
+          <div className="nf-mark"><img src="/nextyou-logo-light.png" alt={T('footer.mark')} width="150" height="37" style={{ height: 36, width: 'auto' }} /></div>
           <p className="nf-line">{T('footer.lineStart')} <Moon /> {T('footer.lineMid1')} <Caps /> {T('footer.lineMid2')} <Orbit /> {T('footer.lineEnd')}</p>
           <a className="nf-box" href={T('footer.journalLink')}><span><b>{FOOTER.tagline}</b><small>{FOOTER.taglineSub}</small></span><em aria-hidden="true">→</em></a>
           <p className="nf-note">{FOOTER.notice}</p>

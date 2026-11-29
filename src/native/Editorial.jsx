@@ -116,7 +116,6 @@ export function ContactV2(p) {
     <span className="ed-tg dark">{T('contact.tag')}</span><h1>{T('contact.title')}</h1>
     <p className="ed-intro">{T('contact.intro')}</p>
     <Hero h={['/pg-contact.jpg', 'A wooden desk by a sunlit window with a blank notepad, a mug and a green plant']} />
-    <PageArt k="contact" part="a" />
     <form className="ed-form" onSubmit={submit}>
       <label>{T('contact.nameLabel')}<input name="name" required autoComplete="name" maxLength="120" /></label><input name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
       <label>{T('contact.emailLabel')}<input name="email" required type="email" autoComplete="email" /></label>

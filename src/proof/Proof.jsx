@@ -45,7 +45,7 @@ export default function Proof() {
       <CampaignBar />
       <header className={"sd-nav" + (solid ? " solid" : "")}>
         <div className="sd-pill">
-          <a href="/" className="sd-logo" aria-label="NextYou home">{T('header.logo')}</a>
+          <a href="/" className="sd-logo" aria-label="NextYou home"><img className="sd-logoimg" src={'/nextyou-logo-'+(solid ? 'dark' : 'light')+'.png'} alt={T('header.logo')} width="110" height="27" /></a>
           <nav className="sd-links" aria-label="Primary">{LINKS.map(([t, h], ix) => ix === 2 ? <LearnMenu key={t} href={h} label={t} /> : <a key={t} href={h}>{t}</a>)}</nav>
         </div>
         <a className="sd-signin" href={T('header.shopButtonLink')}>{T('header.shopButton')}</a>

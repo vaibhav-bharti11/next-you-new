@@ -95,3 +95,6 @@ main#main.nxs-sci{padding-bottom:104px}
 .camp-banner>div{padding:8px 24px 28px}.camp-banner h2{margin:0 0 8px;font-weight:400}
 @media(min-width:760px){.camp-banner{grid-template-columns:1.1fr 1fr;margin:24px max(24px,calc(50% - 780px))}.camp-banner>div{align-self:center}}
 .pd-badge{font-style:normal;font-size:12px;margin-left:10px;padding:3px 10px;border-radius:99px;background:#1c3a13;color:#fff;vertical-align:middle}
+
+.sd-logo{display:inline-flex;align-items:center}.sd-logoimg{display:block;height:26px;width:auto}
+@media(min-width:760px){.sd-logoimg{height:28px}}
