@@ -104,3 +104,5 @@ main#main.nxs-sci{padding-bottom:104px}
 .ed-natimg{display:block;width:100%;height:auto;margin:28px 0;border-radius:20px}
 @media(min-width:760px){.ed-natimg{max-width:860px}}
 .ed-natimg{height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;max-height:none!important}
+.pd-media .pd-turn:has(>.pd-own){grid-template-columns:1fr;margin-top:0}
+.pd-media .pd-turn>.pd-own{display:block;width:100%;height:auto;max-height:80vh;object-fit:contain;border-radius:18px}

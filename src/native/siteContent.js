@@ -165,6 +165,7 @@ export async function loadSite() {
       const p = list.find((x) => x.slug === 'circaden') || list[0];
       if (p && p.price_paise > 0) {
         PRODUCT.price = inr(p.price_paise);
+        PRODUCT.images = Array.isArray(p.images) ? p.images.filter((u) => typeof u === 'string' && /^(https:\/\/|\/[a-z0-9])/i.test(u)) : [];
         PRODUCT.compareAt = p.on_sale ? inr(p.regular_price_paise) : '';
         PRODUCT.badge = p.on_sale && p.campaign ? p.campaign.badge || '' : '';
         PRODUCT.saleEnds = p.on_sale && p.sale_ends_at ? p.sale_ends_at : '';

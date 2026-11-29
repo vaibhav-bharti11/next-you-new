@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Bottle3D from './Bottle3D.jsx';
 import Shell from './Shell.jsx';
 import useHead from './useHead.js';
-import { T, LIVE, seoFor } from './siteContent.js';
+import { T, LIVE, PRODUCT, seoFor, subscribe } from './siteContent.js';
 
 const Plus = () => <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" className="pd-plus"><path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>;
 
@@ -18,7 +18,11 @@ export default function Pdp({ c, bag, setBag }) {
     return () => removeEventListener('scroll', f);
   }, []);
   useHead({ title: seoFor('product').title, description: seoFor('product').description, path: '/products/circaden', json: { '@context': 'https://schema.org', '@type': 'Product', name: 'Circaden', brand: { '@type': 'Brand', name: 'NextYou' }, description: c.productTag } });
-  const next = () => setI(k => (k + 1) % 4);
+  const [, force] = useState(0);
+  useEffect(() => subscribe(() => force((n) => n + 1)), []);
+  const own = (PRODUCT.images || []).filter(Boolean);
+  const N = own.length || 4;
+  const next = () => setI(k => (k + 1) % N);
   const vid = (src, poster, label) => <video key={src} src={src} poster={poster} muted playsInline autoPlay preload="auto" aria-label={label} onEnded={next} onError={() => setTimeout(next, 4000)} />;
   const slides = [
     vid('/product-green.mp4', '/product-green.jpg', 'Circaden bottle floating, video'),
@@ -26,14 +30,15 @@ export default function Pdp({ c, bag, setBag }) {
     <div key="cap" className="pd-ill-wrap">{vid('/capsule-explainer.mp4', '/capsule-sage.jpg', 'Illustration of a capsule opening, video')}</div>,
     <img key="pack" src="/box-front.png" alt="Circaden box, front" className="pd-contain" />,
   ];
-  useEffect(() => { if (i !== 3) return; const t = setTimeout(next, 5000); return () => clearTimeout(t); }, [i]);
+  const shown = own.length ? own.map((u, k) => <img key={u + k} src={u} alt={c.productName + ' photo ' + (k + 1)} className="pd-own" />) : slides;
+  useEffect(() => { if (own.length ? own.length < 2 : i !== 3) return; const t = setTimeout(next, 5000); return () => clearTimeout(t); }, [i, own.length]);
   const add = () => setBag(bag + 1);
   return (
     <Shell bag={bag} setBag={setBag}>
       <main id="main" className="pd">
         <section className="pd-top">
           <div className="pd-media">
-            <div className="pd-turn">{slides[i]}</div>
+            <div className="pd-turn">{shown[Math.min(i, shown.length - 1)]}</div>
           </div>
           <div className="pd-info">
             <span className="sd-chip">{T('pdp.brandChip')}</span>
