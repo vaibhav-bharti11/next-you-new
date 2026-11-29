@@ -56,8 +56,6 @@ function labelTexture(facts) {
   cx = 1792;
   ctr('FOOD SUPPLEMENT', cx, 260, `600 26px ${F}`, NAVY, 4);
   ctr('NIGHTLY FORMULA', cx, 305, `400 18px ${F}`, NAVY, 4);
-  ctr('[Batch, expiry and manufacturer', cx, 460, `400 14px ${F}`, '#666');
-  ctr('details pending]', cx, 482, `400 14px ${F}`, '#666');
   // bottom band
   g.fillStyle = NAVY; g.fillRect(0, H - 120, W, 120);
   for (let k = 0; k < 4; k++) ctr('FOOD SUPPLEMENT   |   NIGHTLY FORMULA', 256 + k * 512, H - 52, `500 17px ${F}`, '#fff', 3);
