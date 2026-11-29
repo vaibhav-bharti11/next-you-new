@@ -20,6 +20,7 @@ export const PRODUCT = {
   productTag: 'Sleep Architecture & Recovery Formula',
   productIntro: 'A nightly formula built around three named ingredients, each with a defined role.',
   price: '\u20b9999',
+  ready: false,
   facts: [['Magnesium Bisglycinate', '1,000 mg', 'elemental Magnesium 110 mg'], ['L-Theanine', '200 mg', ''], ['Melatonin', '2 mg', '']],
 };
 export const HOME = {
@@ -151,14 +152,15 @@ export const mergedForEditor = (saved) => {
 const inr = (paise) => '\u20b9' + (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 });
 export async function loadSite() {
   const base = import.meta.env.VITE_SUPABASE_URL;
-  if (import.meta.env.VITE_CMS_CONTENT !== '1' || !base) return false;
+  if (import.meta.env.VITE_CMS_CONTENT !== '1' || !base) { PRODUCT.ready = true; return false; }
+  const prP = fetch(base + '/functions/v1/store-api/products', { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '' } });
   try {
     const r = await fetch(base + '/functions/v1/store-api/content', { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '' } });
-    if (!r.ok) return false;
+    if (!r.ok) { PRODUCT.ready = true; listeners.forEach((f) => f()); return false; }
     const j = await r.json();
     applySite(j.content && j.content.site);
     try {
-      const pr = await fetch(base + '/functions/v1/store-api/products', { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '' } });
+      const pr = await prP;
       const list = pr.ok ? (await pr.json()).products || [] : [];
       const p = list.find((x) => x.slug === 'circaden') || list[0];
       if (p && p.price_paise > 0) {
@@ -169,8 +171,9 @@ export async function loadSite() {
         listeners.forEach((f) => f());
       }
     } catch { /* keep text price */ }
+    PRODUCT.ready = true; listeners.forEach((f) => f());
     return true;
-  } catch (e) { window.__lsErr = String(e && e.stack || e).slice(0, 400); return false; }
+  } catch (e) { PRODUCT.ready = true; listeners.forEach((f) => f()); return false; }
 }
 
 // Text helpers: T('home.heroButton') reads the live value; seoFor('shop') the live title/description.
