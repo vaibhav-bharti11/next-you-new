@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import './cms.css';
 import { mergedForEditor, DEFAULTS } from '../native/siteContent.js';
 
-let URL=import.meta.env.VITE_SUPABASE_URL||'https://muupmxjhaxowihmiwedc.supabase.co', KEY=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||'';
+let URL=import.meta.env.VITE_SUPABASE_URL||'https://kisewvontarimskgagnw.supabase.co', KEY=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||'';
 const root=document.createElement('div');root.id='cms-root';document.body.className='cms-body';document.getElementById('legacy-root').replaceChildren(root);
 const esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 const cash=function(p){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format((Number(p)||0)/100)};

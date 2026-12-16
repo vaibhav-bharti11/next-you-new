@@ -27,7 +27,7 @@ export const LearnMenu = ({ href, label }) => <div className="ed-lm"><a href={hr
 export const getSubs = () => [...learn(), ...feat()];
 
 let CAMP = null;
-const loadCamps = () => CAMP || (CAMP = fetch((import.meta.env.VITE_SUPABASE_URL || 'https://muupmxjhaxowihmiwedc.supabase.co') + '/functions/v1/store-api/campaigns', { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '' } }).then(r => r.ok ? r.json() : { campaigns: [] }).then(j => (j.campaigns || []).filter(c => c.ends_at ? Date.parse(c.ends_at) > Date.now() : true)).catch(() => []));
+const loadCamps = () => CAMP || (CAMP = fetch((import.meta.env.VITE_SUPABASE_URL || 'https://kisewvontarimskgagnw.supabase.co') + '/functions/v1/store-api/campaigns', { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '' } }).then(r => r.ok ? r.json() : { campaigns: [] }).then(j => (j.campaigns || []).filter(c => c.ends_at ? Date.parse(c.ends_at) > Date.now() : true)).catch(() => []));
 if (typeof window !== 'undefined') loadCamps();
 export const useCampaigns = () => { const [l, setL] = useState([]); useEffect(() => { let on = true; loadCamps().then(x => { if (on) setL(x); }); return () => { on = false; }; }, []); return l; };
 export function CampaignBar() {
