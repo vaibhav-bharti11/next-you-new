@@ -1,7 +1,7 @@
 import './editorial.css';
 import { useEffect, useState } from 'react';
 import Bottle3D from './Bottle3D.jsx';
-import Shell from './Shell.jsx';
+import Shell, { addToBag, syncBagProduct } from './Shell.jsx';
 import useHead from './useHead.js';
 import { T, LIVE, PRODUCT, seoFor, subscribe } from './siteContent.js';
 
@@ -21,9 +21,11 @@ export default function Pdp({ c, bag, setBag }) {
   const [late, setLate] = useState(false);
   useEffect(() => { const t = setTimeout(() => setLate(true), 6000); return () => clearTimeout(t); }, []);
   const [, force] = useState(0);
-  useEffect(() => subscribe(() => force((n) => n + 1)), []);
-  const own = (PRODUCT.images || []).filter(Boolean);
-  const N = own.length || 4;
+  useEffect(() => subscribe(() => {
+    force((n) => n + 1);
+    if (PRODUCT.id) syncBagProduct({ id: PRODUCT.id, slug: 'circaden', name: c.productName, price_paise: PRODUCT.price_paise });
+  }), [c.productName]);
+  const N = 4;
   const next = () => setI(k => (k + 1) % N);
   const vid = (src, poster, label) => <video key={src} src={src} poster={poster} muted playsInline autoPlay preload="auto" aria-label={label} onEnded={next} onError={() => setTimeout(next, 4000)} />;
   const slides = [
@@ -32,9 +34,9 @@ export default function Pdp({ c, bag, setBag }) {
     <div key="cap" className="pd-ill-wrap">{vid('/capsule-explainer.mp4', '/capsule-sage.jpg', 'Illustration of a capsule opening, video')}</div>,
     <img key="pack" src="/box-front.png" alt="Circaden box, front" className="pd-contain" />,
   ];
-  const shown = !PRODUCT.ready && !late ? [<div key="ph" className="pd-ph" aria-hidden="true" />] : own.length ? own.map((u, k) => <img key={u + k} src={u} alt={c.productName + ' photo ' + (k + 1)} className="pd-own" />) : slides;
-  useEffect(() => { if (own.length ? own.length < 2 : i !== 3) return; const t = setTimeout(next, 5000); return () => clearTimeout(t); }, [i, own.length]);
-  const add = () => setBag(bag + 1);
+  const shown = !PRODUCT.ready && !late ? [<div key="ph" className="pd-ph" aria-hidden="true" />] : slides;
+  useEffect(() => { if (i !== 3) return; const t = setTimeout(next, 5000); return () => clearTimeout(t); }, [i]);
+  const add = () => addToBag([{ id: PRODUCT.id || 'circaden', product_slug: 'circaden', name: c.productName, price_paise: Number(PRODUCT.price_paise) || 0, quantity: 1 }]);
   return (
     <Shell bag={bag} setBag={setBag}>
       <main id="main" className="pd">
@@ -48,7 +50,7 @@ export default function Pdp({ c, bag, setBag }) {
             <p className="pd-tag">{c.productTag}</p>
             <p>{c.productIntro}</p>
             <p className="pd-price" style={!PRODUCT.ready ? { visibility: 'hidden' } : undefined}>{PRODUCT.compareAt && <s style={{ opacity: .55, marginRight: 8 }}>{PRODUCT.compareAt}</s>}{PRODUCT.price}{PRODUCT.badge && <em className="pd-badge">{PRODUCT.badge}</em>}</p>
-            <button className="sd-btn dark pd-cta nx-disabled" disabled>{T('pdp.unavailableButton')}</button>
+            <button className="sd-btn dark pd-cta" onClick={add}>Add to bag</button>
             <p className="pd-save"><a href="/account?save=circaden">{T('pdp.wishlistLink')}</a></p>
             <p className="pd-fine">{T('pdp.previewNote')}</p>
             <details open><summary>{T('pdp.formulaHeading')}<Plus /></summary>

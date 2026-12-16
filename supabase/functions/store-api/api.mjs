@@ -1,7 +1,5 @@
 import {PreviewError, previewProducts, previewShipping, previewQuote, previewCheckout} from './preview-commerce.mjs';
-import {randomUUID} from 'node:crypto';
 import process from 'node:process';
-import {Buffer} from 'node:buffer';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const settingsKeys=['store_name','currency','support_email','support_phone','checkout_enabled','preview_mode','announcement','shipping_note','returns_policy','privacy_policy','terms','business_name','business_address','gstin','invoice_prefix'];
@@ -51,6 +49,8 @@ function requireRole(user,roles){if(!roles.includes(user.cmsRole))fail('This wor
 async function getSettings(db){return publicSettings({...defaults,...result(await db.from('store_settings').select('data').eq('id',1).single())?.data});}
 async function loadCampaigns(db){const r=await db.from('campaigns').select('*');return r.error?[]:(r.data||[]);}
 async function previewData(db){const values=await Promise.all([db.from('products').select('*').order('created_at'),db.from('shipping_rules').select('*').eq('is_active',true),db.from('coupons').select('*')]);const camps=await loadCampaigns(db);return {products:applyCampaigns(result(values[0]),camps).map(withPrice),shippingRules:result(values[1]),coupons:result(values[2])};}
+async function shiprocketRequest(token,path,payload){const response=await fetch('https://apiv2.shiprocket.in/v1/external/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new HttpError('Shiprocket request failed ('+response.status+'): '+String(data.message||data.errors?.[0]||'Please check Shiprocket setup and order details').slice(0,240),response.status===401?401:502,'SHIPROCKET_ERROR');return data;}
+async function shiprocketToken(){const response=await fetch('https://apiv2.shiprocket.in/v1/external/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:process.env.SHIPROCKET_EMAIL,password:process.env.SHIPROCKET_PASSWORD})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.token)throw new HttpError(response.status===401?'Shiprocket credentials were rejected':'Could not authenticate with Shiprocket',response.status===401?401:502,'SHIPROCKET_AUTH_FAILED');return data.token;}
 export async function handler(event){try{
   const method=event.httpMethod||'GET';const path=(event.path||'/').replace(/^\/\.netlify\/functions\/api/,'').replace(/^\/api/,'').replace(/\/$/,'')||'/';const q=event.queryStringParameters||{};
   if(method==='OPTIONS')return json(204,{});
@@ -69,6 +69,48 @@ export async function handler(event){try{
   if(method==='GET'&&path==='/account/me'){const c=await customerAuth(db,event);return json(200,{customer:c.customer,email_verified:c.email_verified});}
   if(method==='GET'&&path==='/account/orders'){const c=await customerAuth(db,event);const orders=result(await db.from('orders').select('id,number,status,payment_status,items,totals,tracking_url,created_at').eq('firebase_uid',c.uid).order('created_at',{ascending:false}).limit(100));return json(200,{orders:orders.map(o=>({...o,...o.totals}))});}
   let body={};if(!['GET','HEAD'].includes(method)){if((event.body||'').length>7000000)fail('Request too large',413);try{body=JSON.parse(event.body||'{}');}catch{fail('Invalid JSON');}if(!object(body))fail('JSON object required');}
+  if(method==='POST'&&path==='/create-order'){
+    if(!process.env.RAZORPAY_KEY_ID||!process.env.RAZORPAY_KEY_SECRET)fail('Payment provider is not configured',503,'PAYMENT_NOT_CONFIGURED');
+    only(body,['items','customer','shipping_address']);only(body.customer,['name','email','phone']);
+    const customer={name:str(body.customer.name,120,true),email:str(body.customer.email,254,true).toLowerCase(),phone:str(body.customer.phone,20,true)};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)||!/^[+\d ()-]{10,20}$/.test(customer.phone))fail('Valid email and phone required');
+    const shippingAddress=address(body.shipping_address);
+    if(!Array.isArray(body.items)||!body.items.length||body.items.length>30)fail('Cart must contain 1–30 items');
+    const seen=new Set(),lines=body.items.map(item=>{only(item,['product_id','product_slug','quantity']);integer(item.quantity,1,99);const id=item.product_id,slug=item.product_slug;if((id&&!uuid.test(id))||(!id&&(!slug||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)))||(id&&slug))fail('Invalid product');const key=id||slug;if(seen.has(key))fail('Duplicate product');seen.add(key);return {id,slug,quantity:item.quantity};});
+    const loaded=await Promise.all(lines.map(line=>{const query=db.from('products').select('*').eq('is_active',true);return line.id?query.eq('id',line.id).maybeSingle():query.eq('slug',line.slug).maybeSingle();}));
+    const products=loaded.map(result);if(products.some(p=>!p))fail('A product is no longer available',409,'PRODUCT_UNAVAILABLE');
+    const priced=new Map(products.map(p=>[p.id,Number(p.price_paise)]));
+    const amount=lines.reduce((sum,line,index)=>sum+Number(priced.get(products[index].id)||0)*line.quantity,0);
+    integer(amount,100,100000000);
+    try{const receipt=`ny_${crypto.randomUUID().replace(/-/g,'').slice(0,24)}`;
+      const credentials=new TextEncoder().encode(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`);
+      let binary='';for(const byte of credentials)binary+=String.fromCharCode(byte);
+      const authorization=globalThis.btoa(binary);
+      const response=await fetch('https://api.razorpay.com/v1/orders',{method:'POST',headers:{'Authorization':'Basic '+authorization,'Content-Type':'application/json'},body:JSON.stringify({amount,currency:'INR',receipt})});
+      const order=await response.json();
+      if(!response.ok){const status=response.status;console.error('Razorpay order API failed',status,order?.error?.code||'');return json(status===401?401:500,{error:status===401?'Payment provider authentication failed':'Could not create payment order',code:'PAYMENT_ORDER_FAILED'});}
+      const items=lines.map((line,index)=>({product_id:products[index].id,name:products[index].name,quantity:line.quantity,unit_price_paise:Number(priced.get(products[index].id))}));
+      result(await db.from('orders').insert({status:'pending',payment_status:'unpaid',items,customer,shipping_address:shippingAddress,totals:{subtotal_paise:amount,total_paise:amount,currency:'INR',razorpay_order_id:order.id}}));
+      return json(201,{order_id:order.id,amount:order.amount,currency:order.currency});}
+    catch(error){console.error('Razorpay order creation failed',error?.name,error?.message);return json(error?.statusCode===401?401:500,{error:error?.statusCode===401?'Payment provider authentication failed':'Could not create payment order',code:'PAYMENT_ORDER_FAILED'});}
+  }
+  if(method==='POST'&&path==='/verify-payment'){
+    only(body,['razorpay_order_id','razorpay_payment_id','razorpay_signature']);
+    const orderId=str(body.razorpay_order_id,100,true),paymentId=str(body.razorpay_payment_id,100,true),signature=str(body.razorpay_signature,256,true);
+    if(!process.env.RAZORPAY_KEY_SECRET)fail('Payment provider is not configured',503,'PAYMENT_NOT_CONFIGURED');
+    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(process.env.RAZORPAY_KEY_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+    const digest=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(`${orderId}|${paymentId}`)));
+    const expected=Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
+    if(!/^[a-f0-9]{64}$/i.test(signature)||expected.length!==signature.length||[...expected].reduce((diff,char,i)=>diff|(char.charCodeAt(0)^signature.toLowerCase().charCodeAt(i)),0)!==0)fail('Payment signature did not match',400,'PAYMENT_SIGNATURE_INVALID');
+    const order=result(await db.from('orders').select('id,payment_status,totals').contains('totals',{razorpay_order_id:orderId}).maybeSingle());
+    if(!order)fail('Payment order was not found',404,'ORDER_NOT_FOUND');
+    if(order.payment_status==='paid'){
+      if(order.totals.razorpay_payment_id!==paymentId)fail('This order is already linked to another payment',409,'PAYMENT_ALREADY_RECORDED');
+      return json(200,{verified:true,order_id:orderId,payment_id:paymentId});
+    }
+    result(await db.from('orders').update({payment_status:'paid',status:'confirmed',totals:{...order.totals,razorpay_payment_id:paymentId}}).eq('id',order.id));
+    return json(200,{verified:true,order_id:orderId,payment_id:paymentId});
+  }
   if(path.startsWith('/account/addresses')||path.startsWith('/account/wishlist')||/^\/account\/orders\/[0-9a-f-]+$/i.test(path)){
     const c=await customerAuth(db,event);const uid=c.uid;
     const addrFields=['label','full_name','phone','line1','line2','city','state','postal_code','is_default'];
@@ -120,6 +162,32 @@ export async function handler(event){try{
       if(owner)out.invites=result(await db.from('admin_invites').select('email,role,claimed_by,claimed_at').order('email'));
       return json(200,out);
     }
+    const shiprocketMatch=path.match(/^\/admin\/orders\/([0-9a-f-]+)\/shiprocket$/);
+    if(shiprocketMatch&&method==='POST'){
+      requireRole(adminUser,['owner','admin','fulfillment']);only(body,[]);const orderId=shiprocketMatch[1];if(!uuid.test(orderId))fail('Invalid order');
+      if(!process.env.SHIPROCKET_EMAIL||!process.env.SHIPROCKET_PASSWORD||!process.env.SHIPROCKET_PICKUP_LOCATION)fail('Shiprocket credentials and pickup location are not configured',503,'SHIPROCKET_NOT_CONFIGURED');
+      const dimensionKeys=['SHIPROCKET_LENGTH_CM','SHIPROCKET_BREADTH_CM','SHIPROCKET_HEIGHT_CM','SHIPROCKET_WEIGHT_KG'],dimensions=dimensionKeys.map(key=>Number(process.env[key]));if(dimensions.some(value=>!Number.isFinite(value)||value<=0))fail('Shiprocket parcel dimensions and weight must be configured',503,'SHIPROCKET_PACKAGE_NOT_CONFIGURED');
+      const order=result(await db.from('orders').select('id,number,status,payment_status,items,totals,customer,shipping_address,created_at').eq('id',orderId).single());
+      if(order.payment_status!=='paid'||!['confirmed','processing'].includes(order.status))fail('Only paid orders can be sent to Shiprocket',409,'ORDER_NOT_READY');
+      if(!order.customer?.name||!order.customer?.email||!order.customer?.phone||!order.shipping_address?.pincode)fail('This order has no complete delivery address',409,'DELIVERY_ADDRESS_REQUIRED');
+      const totals=order.totals||{},meta={...(totals.shiprocket||{})},previousRows=result(await db.from('order_fulfillments').select('*').eq('order_id',orderId).order('created_at',{ascending:false}).limit(20)),previous=previousRows.find(row=>meta.awb&&row.tracking_number===meta.awb);if(previous)return json(200,{shipment:previous,already_created:true});
+      const name=String(order.customer.name).trim().split(/\s+/),first=name.shift()||'Customer',last=name.join(' '),phone=String(order.customer.phone).replace(/\D/g,'').slice(-10),addressLine=order.shipping_address;
+      if(phone.length!==10)fail('Customer phone must contain a valid Indian mobile number',409,'INVALID_CUSTOMER_PHONE');
+      const token=await shiprocketToken();
+      if(!meta.shipment_id){
+        const totalRupees=Math.round(Number(totals.total_paise||0)/100);if(totalRupees<1)fail('Order total is invalid for Shiprocket',409,'INVALID_ORDER_TOTAL');
+        const ref=BigInt('0x'+order.id.replace(/-/g,'')).toString();
+        const payload={order_id:ref,order_date:new Date(order.created_at).toISOString().slice(0,16).replace('T',' '),pickup_location:process.env.SHIPROCKET_PICKUP_LOCATION,billing_customer_name:first,billing_last_name:last,billing_address:addressLine.line1,billing_address_2:addressLine.line2||'',billing_city:addressLine.city,billing_pincode:Number(addressLine.pincode),billing_state:addressLine.state,billing_country:'India',billing_email:order.customer.email,billing_phone:phone,shipping_is_billing:true,order_items:(order.items||[]).map(item=>({name:item.name,sku:item.sku||item.product_id,units:Number(item.quantity),selling_price:Math.round(Number(item.unit_price_paise||0)/100),discount:0,tax:'',hsn:''})),payment_method:'Prepaid',shipping_charges:0,giftwrap_charges:0,transaction_charges:0,total_discount:0,sub_total:totalRupees,length:dimensions[0],breadth:dimensions[1],height:dimensions[2],weight:dimensions[3]};
+        const created=await shiprocketRequest(token,'orders/create/adhoc',payload);meta.order_id=created.order_id;meta.shipment_id=created.shipment_id;if(!meta.shipment_id)fail('Shiprocket did not return a shipment ID',502,'SHIPROCKET_INVALID_RESPONSE');
+        result(await db.from('orders').update({totals:{...totals,shiprocket:meta}}).eq('id',orderId));
+      }
+      if(!meta.awb){const assigned=await shiprocketRequest(token,'courier/assign/awb',{shipment_id:meta.shipment_id});const info=assigned.response?.data||assigned.data||{};meta.awb=info.awb_code||assigned.awb_code;meta.courier=info.courier_name||assigned.courier_name||'Shiprocket';if(!meta.awb)fail('Shiprocket did not assign an AWB',502,'SHIPROCKET_AWB_FAILED');result(await db.from('orders').update({totals:{...totals,shiprocket:meta}}).eq('id',orderId));}
+      if(!meta.pickup_requested){await shiprocketRequest(token,'courier/generate/pickup',{shipment_id:Number(meta.shipment_id)});meta.pickup_requested=true;result(await db.from('orders').update({totals:{...totals,shiprocket:meta}}).eq('id',orderId));}
+      if(!meta.label_url){const label=await shiprocketRequest(token,'courier/generate/label',{shipment_id:[String(meta.shipment_id)]});meta.label_url=label.label_url||label.response?.label_url||null;result(await db.from('orders').update({totals:{...totals,shiprocket:meta}}).eq('id',orderId));}
+      const trackingUrl='https://shiprocket.co/tracking/awb/'+encodeURIComponent(meta.awb),shipment=result(await db.from('order_fulfillments').insert({order_id:orderId,items:(order.items||[]).map(item=>({product_id:item.product_id,quantity:Number(item.quantity)})),carrier:String(meta.courier||'Shiprocket'),tracking_number:String(meta.awb),tracking_url:trackingUrl,status:'packed',created_by:adminUser.id}).select().single());
+      result(await db.from('orders').update({carrier:String(meta.courier||'Shiprocket'),tracking_number:String(meta.awb),tracking_url:trackingUrl}).eq('id',orderId));
+      return json(201,{shipment,shiprocket:{order_id:meta.order_id,shipment_id:meta.shipment_id,awb:meta.awb,courier:meta.courier,label_url:meta.label_url}});
+    }
     const fulfillmentMatch=path.match(/^\/admin\/orders\/([0-9a-f-]+)\/fulfillments$/);
     if(fulfillmentMatch&&method==='POST'){
       requireRole(adminUser,['owner','admin','fulfillment']);const orderId=fulfillmentMatch[1];if(!uuid.test(orderId))fail('Invalid order');only(body,['items','carrier','tracking_number','tracking_url']);
@@ -168,8 +236,8 @@ export async function handler(event){try{
       if(kind==='campaigns'&&method==='DELETE'&&id){result(await db.from('campaigns').delete().eq('id',id));return json(200,{deleted:true});}
       if(kind!=='orders'&&((method==='POST'&&!id)||(method==='PATCH'&&id))){const table=kind==='shipping'?'shipping_rules':kind;const patch=kind==='products'?productPatch(body):kind==='coupons'?couponPatch(body):kind==='campaigns'?campaignPatch(body):shippingPatch(body);let query=id?db.from(table).update(patch).eq('id',id):db.from(table).insert(patch);return json(id?200:201,{[kind==='shipping'?'shipping_rule':kind.slice(0,-1)]:result(await query.select().single())});}}
     if(method==='GET'&&path==='/admin/media'){requireRole(adminUser,['owner','admin','catalog','content']);const offset=Number(q.offset||0);integer(offset,0,1000000);const bucket=db.storage.from('product-media');const files=result(await bucket.list('',{limit:101,offset,sortBy:{column:'created_at',order:'desc'}}));const media=files.slice(0,100).filter(file=>file.id&&/\.(jpe?g|png|webp|avif)$/i.test(file.name)).map(file=>({name:file.name,url:bucket.getPublicUrl(file.name).data.publicUrl}));return json(200,{media,has_more:files.length>100,next_offset:files.length>100?offset+100:null});}
-    if(method==='POST'&&path==='/admin/media'){requireRole(adminUser,['owner','admin','catalog','content']);only(body,['data_base64','filename','mime_type']);if(!['image/jpeg','image/png','image/webp','image/avif'].includes(body.mime_type))fail('Only raster product images allowed');if(typeof body.data_base64!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(body.data_base64))fail('Invalid base64 image');const bytes=Buffer.from(body.data_base64,'base64');if(bytes.length>4500000)fail('Image exceeds 4.5 MB',413);const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'}[body.mime_type];const name=`${randomUUID()}.${ext}`;result(await db.storage.from('product-media').upload(name,bytes,{contentType:body.mime_type,upsert:false}));return json(201,{url:db.storage.from('product-media').getPublicUrl(name).data.publicUrl});}
+    if(method==='POST'&&path==='/admin/media'){requireRole(adminUser,['owner','admin','catalog','content']);only(body,['data_base64','filename','mime_type']);if(!['image/jpeg','image/png','image/webp','image/avif'].includes(body.mime_type))fail('Only raster product images allowed');if(typeof body.data_base64!=='string'||!/^[A-Za-z0-9+/]+={0,2}$/.test(body.data_base64))fail('Invalid base64 image');let binary;try{binary=atob(body.data_base64);}catch{fail('Invalid base64 image');}const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));if(bytes.byteLength>4500000)fail('Image exceeds 4.5 MB',413);const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'}[body.mime_type];const name=`${crypto.randomUUID()}.${ext}`;result(await db.storage.from('product-media').upload(name,bytes,{contentType:body.mime_type,upsert:false}));return json(201,{url:db.storage.from('product-media').getPublicUrl(name).data.publicUrl});}
   }
   return json(404,{error:'Endpoint not found',code:'NOT_FOUND'});
-}catch(error){if(!((error instanceof HttpError||error instanceof PreviewError)))console.error('API failure',error?.code||error?.name);return json(error.status||500,{error:(error instanceof HttpError||error instanceof PreviewError)?error.message:'Unexpected server error',code:error.code||'INTERNAL_ERROR'});}}
+  }catch(error){if(!((error instanceof HttpError||error instanceof PreviewError)))console.error('API failure '+JSON.stringify({name:error?.name,message:error?.message,stack:error?.stack,code:error?.code}));return json(error.status||500,{error:(error instanceof HttpError||error instanceof PreviewError)?error.message:'Unexpected server error',code:error.code||'INTERNAL_ERROR'});}}
 

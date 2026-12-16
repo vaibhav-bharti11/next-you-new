@@ -34,8 +34,8 @@ export const QUALITY = {
   title: 'Quality, explained plainly.',
   intro: 'Trust in a supplement starts with understanding it. This page explains how to read the Circaden label, how to read a laboratory report, and what to ask of any supplement you buy.',
   rows: [
-    ['The label comes first', 'Every Circaden pack carries the full ingredient list, the serving size and the amount of each active per serving. One serving is two capsules and contains 1,000 mg of Magnesium Bisglycinate (110 mg of elemental Magnesium), 200 mg of L-Theanine and 2 mg of Melatonin.'],
-    ['Named ingredients, named amounts', 'Circaden has three actives, and each is listed on its own with its own amount. Nothing sits inside a blend that hides how much of each ingredient there is.'],
+    ['The label comes first', 'Every Circaden pack carries the full ingredient list, the serving size and the amount of each active per serving. One serving is two capsules and contains 1,000 mg of Magnesium Bisglycinate (110 mg of elemental Magnesium), 200 mg of L-Theanine.'],
+    ['Named ingredients, named amounts', 'Circaden has two actives, and each is listed on its own with its own amount. Nothing sits inside a blend that hides how much of each ingredient there is.'],
     ['Compound versus elemental', 'A magnesium compound and the magnesium inside it are two different numbers. The 1,000 mg on the Circaden label is the weight of Magnesium Bisglycinate. The 110 mg is the magnesium that compound contains. Reference intakes, such as those published by the NIH Office of Dietary Supplements, are expressed as elemental magnesium, so that is the figure to compare.'],
     ['Per serving, not per capsule', 'Every amount on a supplement panel is per serving, and a serving is often more than one capsule. Check the serving size first. For Circaden it is two capsules.'],
     ['How to read a laboratory report', 'A useful report names the product or raw material, the batch, the laboratory, the method, the date and the result. Different reports answer different questions: a supplier specification describes a raw material, while a finished-product report describes a sample of the final product. A report with no batch number or no named laboratory tells you very little.'],
@@ -72,17 +72,17 @@ export const LEGAL = {
 };
 export const STORY = [
   ['The idea', 'Why we started', 'Good nights are not an accident. They come from small, repeatable choices in the hours before bed. NextYou exists to make those choices easier, starting with one nightly formula.'],
-  ['The formula', 'Three ingredients, named', 'Circaden is built around magnesium bisglycinate, L-theanine and melatonin. Each is listed with its amount, so you can see exactly what a serving contains.'],
+  ['The formula', 'Two ingredients, named', 'Circaden is built around magnesium bisglycinate and L-theanine. Each is listed with its amount, so you can see exactly what a serving contains.'],
   ['The routine', 'Part of an evening, not the whole of it', 'A capsule does not replace a dark room, a steady bedtime or a calm last hour. We write about the whole evening in the Journal, because that is where good sleep is built.'],
   ['The promise', 'Plain language, honest limits', 'We say what is in the pack and cite our sources. We do not promise miracles, and we will not describe a test as done until the report exists.']
 ];
 export const FAQ = [
-  ['What is Circaden?', 'Circaden is NextYou\u2019s nightly supplement. It contains magnesium bisglycinate, L-theanine and melatonin, and is taken in the evening.'],
-  ['What is in a serving?', 'One serving is two capsules: 1,000 mg magnesium bisglycinate (110 mg elemental magnesium), 200 mg L-theanine and 2 mg melatonin.'],
+  ['What is Circaden?', 'Circaden is NextYou\u2019s nightly supplement. It contains magnesium bisglycinate and L-theanine, and is taken in the evening.'],
+  ['What is in a serving?', 'One serving is two capsules: 1,000 mg magnesium bisglycinate (110 mg elemental magnesium), 200 mg L-theanine.'],
   ['How do I take it?', 'Follow the directions on the pack. Take it in the evening and do not exceed the recommended daily usage. Speak to a doctor or pharmacist first if you take medicines or have a health condition.'],
   ['Is it a medicine?', 'No. Circaden is a supplement and is not for medicinal use. It does not diagnose, treat or prevent any disease.'],
   ['Who should check with a professional first?', 'Anyone who is pregnant or nursing, taking medicines, or living with a health condition. Magnesium can interact with some medicines. Circaden is not intended for children.'],
   ['How long does delivery take?', 'Dispatch and delivery times will be confirmed before ordering opens. See the Delivery page for details.'],
   ['What if my order arrives damaged?', 'Tell us with a photo and we will help with a replacement or refund, as set out in the final terms. The Returns page explains the steps.'],
-  ['Where can I read more about the ingredients?', 'The Journal article \u201cThree ingredients, one nightly serving\u201d explains each one and links to its sources.']
+  ['Where can I read more about the ingredients?', 'The Journal article \u201cTwo ingredients, one nightly serving\u201d explains each one and links to its sources.']
 ];

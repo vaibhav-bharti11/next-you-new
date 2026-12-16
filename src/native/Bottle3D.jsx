@@ -24,7 +24,7 @@ function labelTexture(facts) {
   ctr('CIRCADEN', cx, 300, `500 74px ${F}`, GOLD, 8);
   g.fillStyle = NAVY; g.beginPath(); g.roundRect(60, 335, 392, 44, 22); g.fill();
   ctr('SLEEP ARCHITECTURE & RECOVERY FORMULA', cx, 364, `500 14px ${F}`, '#fff', 1);
-  [['Magnesium Bisglycinate', '1,000 mg (elemental Magnesium 110 mg)'], ['L-Theanine', '200 mg'], ['Melatonin', '2 mg']].forEach(([a, b], i) => {
+  [['Magnesium Bisglycinate', '1,000 mg (elemental Magnesium 110 mg)'], ['L-Theanine', '200 mg']].forEach(([a, b], i) => {
     const y = 450 + i * 90;
     g.strokeStyle = NAVY; g.lineWidth = 2; g.beginPath(); g.arc(92, y - 10, 20, 0, 7); g.stroke();
     left(a, 130, y - 8, `600 22px ${F}`, NAVY); left(b, 130, y + 20, `400 15px ${F}`, '#444');
@@ -33,7 +33,7 @@ function labelTexture(facts) {
   cx = 768;
   ctr('CIRCADEN', cx, 150, `500 40px ${F}`, GOLD, 6);
   ctr('Nightly formula', cx, 200, `300 20px ${F}`, NAVY, 3);
-  ['Magnesium', 'L-Theanine', 'Melatonin'].forEach((t, i) => {
+  ['Magnesium', 'L-Theanine'].forEach((t, i) => {
     g.strokeStyle = GOLD; g.lineWidth = 2; g.beginPath(); g.arc(768, 300 + i * 120, 8, 0, 7); g.stroke();
     ctr(t, cx, 350 + i * 120 - 20, `400 22px ${F}`, NAVY, 2);
   });

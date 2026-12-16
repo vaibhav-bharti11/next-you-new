@@ -9,7 +9,7 @@ import { LearnMenu, getSubs, CampaignBar, CampaignBanner } from '../native/Shell
 import '../native/editorial.css';
 import Bottle3D from '../native/Bottle3D.jsx';
 
-const FACTS_FOR_3D = [['Magnesium Bisglycinate', '1,000 mg', 'elemental Magnesium 110 mg'], ['L-Theanine', '200 mg', ''], ['Melatonin', '2 mg', '']];
+const FACTS_FOR_3D = [['Magnesium Bisglycinate', '1,000 mg', 'elemental Magnesium 110 mg'], ['L-Theanine', '200 mg', '']];
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 export default function Proof() {
@@ -57,8 +57,8 @@ export default function Proof() {
 
       <main id="main">
         <section className="sd-hero">
-          <video className="sd-hv sd-hv-d" src="/hero-bottle-d.mp4" poster="/hero-bottle-d.jpg" muted loop playsInline autoPlay preload="auto" aria-hidden="true" />
-          <video className="sd-hv sd-hv-m" src="/hero-bottle-m.mp4" poster="/hero-bottle-m.jpg" muted loop playsInline autoPlay preload="auto" aria-hidden="true" />
+          <video className="sd-hv sd-hv-d" src="/circaden-flow-hero.mp4" poster="/circaden-flow-learn.png" muted loop playsInline autoPlay preload="auto" aria-hidden="true" />
+          <video className="sd-hv sd-hv-m" src="/circaden-flow-hero.mp4" poster="/circaden-flow-learn.png" muted loop playsInline autoPlay preload="auto" aria-hidden="true" />
           <div className="sd-hero-in">
             <h1>{H.heroTitle}</h1>
             <p>{H.heroSub}</p>
@@ -69,13 +69,6 @@ export default function Proof() {
         </section>
 
         <CampaignBanner />
-        <section className="sd-strip">
-          <h2>{H.stripTitle}</h2>
-          <ul>
-            {U.facts.map(([v, n, s]) => <li key={n}><span>{n}</span><b>{v}</b>{s && <em>{s}</em>}</li>)}
-          </ul>
-        </section>
-
         <section className="sd-glass" id="science">
           <video ref={vref} className="sd-glass-bg" src="/circaden-ambient-loop.mp4" muted loop playsInline autoPlay aria-hidden="true" />
           <div className="sd-panel">
@@ -89,7 +82,6 @@ export default function Proof() {
               
               <p className="sd-call c1"><b>{U.callouts[0][0]}</b>{U.callouts[0][1]}</p>
               <p className="sd-call c2"><b>{U.callouts[1][0]}</b>{U.callouts[1][1]}</p>
-              <p className="sd-call c3"><b>{U.callouts[2][0]}</b>{U.callouts[2][1]}</p>
             </div>
           </div>
           <button className="sd-pause" onClick={() => setPlaying(!playing)} aria-label={playing ? U.pauseLabel : U.playLabel}>{playing ? 'II' : '▶'}</button>
@@ -109,7 +101,7 @@ export default function Proof() {
 
         <section className="sd-disc">
           <a className="sd-disc-card" href={U.discoverLink} aria-label="Discover: the science behind better sleep">
-            <video src="/discover-head.mp4" poster="/discover-head.jpg" muted loop playsInline autoPlay preload="auto" aria-label="Illustration of a human head in profile with the brain visible" />
+            <img src="/circaden-flow-learn.png" alt="A quiet bedroom at blue hour with linen, a glass of water and an olive branch" />
             
             <span className="sd-disc-pill">{U.discoverLabel} <span className="sd-play"><Arrow /></span></span>
           </a>
@@ -118,28 +110,6 @@ export default function Proof() {
             <p>{H.discText}</p></div>
         </section>
 
-        <section className="sd-evening">
-          <h2>{H.evTitle}</h2>
-          <div className="sd-ev-grid">
-            <figure className="a"><img src="/evening-room.jpg" alt="A softly lit bedside lamp in a dark bedroom" /><figcaption>{H.evCap1}</figcaption></figure>
-            <figure className="b"><img src="/evening-books.jpg" alt="Books and glasses on a bedside table" /><figcaption>{H.evCap2}</figcaption></figure>
-          </div>
-          {H.evNote && <p>{H.evNote}</p>}
-        </section>
-
-        <section className="sd-duo">
-          <div className="sd-duo-l">
-            <div className="sd-plate sage big"><small>{U.plates[0][0]}</small><b>{U.plates[0][1]}</b>{U.plates[0][2] && <em>{U.plates[0][2]}</em>}</div>
-            <div className="sd-plate cream"><small>{U.plates[1][0]}</small><b>{U.plates[1][1]}</b></div>
-            <div className="sd-plate navy"><small>{U.plates[2][0]}</small><b>{U.plates[2][1]}</b></div>
-          </div>
-          <div className="sd-duo-r">
-            <span className="sd-badge">{H.duoTag}</span>
-            <h2>{H.duoTitle}</h2>
-            <p>{H.duoText}</p>
-            <a className="sd-btn dark" href={U.heroButtonLink}>{U.duoButton}</a>
-          </div>
-        </section>
         <section className="sd-ugc" ref={trackRef}>
           <h2 className="sd-ugc-h">{H.ugcTitle}</h2>
           <div className="sd-ugc-view"><div className="sd-ugc-track" ref={trackIn}>
@@ -154,13 +124,13 @@ export default function Proof() {
 
         <section className="sd-twin">
           <div className="sd-twin-a">
-            <img className="sd-twin-bg" src="/evening-room.jpg" alt="" />
+            <img className="sd-twin-bg" src="/circaden-flow-quality.png" alt="" />
             <h2>{T('header.logo')}<i>{U.qualityBadge}</i></h2>
             <p>{H.qualityText}</p>
             <a className="sd-btn light" href={U.qualityLink}>{U.qualityButton}</a>
           </div>
           <div className="sd-twin-b">
-            <img className="sd-twin-bgb" src="/product-navy.jpg" alt="" />
+            <img className="sd-twin-bgb" src="/circaden-flow-quality.png" alt="" />
             <div><img className="sd-twin-box" src="/box-front.png" alt="Circaden pack" /><h3>{H.closeTitle}</h3><p>{H.closeText}</p><a className="sd-btn light" href={U.heroButtonLink}>{U.closeButton}</a></div>
           </div>
         </section>

@@ -7,24 +7,23 @@ export const articles = [
     sections: [
       ['Pick one cue and keep it', 'A lamp that replaces the ceiling light. A kettle at the same time each night. The phone charging in another room. The cue matters less than the repetition. A familiar sequence makes it easier to stop thinking of the day as still going.'],
       ['Close the open loops', 'Unfinished tasks are loud at 11 pm. Write tomorrow\u2019s three things on paper, then leave the paper on the desk. It takes two minutes and moves the list out of your head.'],
-      ['Dim the light', 'Your brain makes melatonin in response to darkness, and light at night can block that production. Lowering the lights in the last hour of the day works with that rhythm instead of against it.'],
+      ['Dim the light', 'Lowering the lights in the last hour of the day can make the transition to bedtime feel calmer.'],
       ['Make the last ten minutes boring', 'A paper book, a slow stretch, a warm shower. Anything that does not ask you for a reply. Boring is the point.'],
       ['Be kind on the off nights', 'Late dinners, travel and deadlines will break the routine. Do the smallest version of it, the lamp and the book, and pick the full version up again tomorrow. If poor sleep goes on for weeks, talk to a doctor.']
     ],
-    sources: [['NCCIH: Melatonin, what you need to know', 'https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know']]
+    sources: []
   },
   {
     slug: 'inside-circaden', category: 'Formulation', minutes: '4 min read',
-    title: 'Three ingredients, one nightly serving.',
-    intro: 'Circaden is built around magnesium bisglycinate, L-theanine and melatonin. Here is what each one is, and what a serving of Circaden contains.',
+    title: 'Two ingredients, one nightly serving.',
+    intro: 'Circaden is built around magnesium bisglycinate and L-theanine. Here is what each one is, and what a serving of Circaden contains.',
     image: '/jr-leaf.jpg', imageAlt: 'A green leaf with fine veins and water droplets in soft daylight',
     sections: [
       ['Magnesium bisglycinate', 'Magnesium is a mineral the body uses in many processes, including regulating muscle and nerve function. Bisglycinate is the form used in Circaden. A serving of Circaden gives 1,000 mg of magnesium bisglycinate, which is 110 mg of elemental magnesium.'],
       ['L-theanine', 'L-theanine is a non-protein amino acid found characteristically in tea plants. A serving of Circaden contains 200 mg.'],
-      ['Melatonin', 'Melatonin is a hormone your brain produces in response to darkness. It helps with the timing of your 24-hour internal clock and with sleep. A serving of Circaden contains 2 mg.'],
-      ['A serving', 'One serving is two capsules, taken as directed on the label. Magnesium supplements can interact with some medicines, and melatonin is not suitable for everyone. If you are pregnant, nursing, taking medicines or have a health condition, check with a pharmacist or doctor before you start.']
+      ['A serving', 'One serving is two capsules, taken as directed on the label. Magnesium supplements can interact with some medicines, and If you are pregnant, nursing, taking medicines or have a health condition, check with a pharmacist or doctor before you start.']
     ],
-    sources: [['NIH Office of Dietary Supplements: Magnesium, fact sheet for consumers', 'https://ods.od.nih.gov/factsheets/magnesium-consumer'], ['NCCIH: Melatonin, what you need to know', 'https://www.nccih.nih.gov/health/melatonin-what-you-need-to-know'], ['Li et al., L-Theanine: A Unique Functional Amino Acid in Tea, Frontiers in Nutrition, 2022', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9014247/']]
+    sources: [['NIH Office of Dietary Supplements: Magnesium, fact sheet for consumers', 'https://ods.od.nih.gov/factsheets/magnesium-consumer'], ['Li et al., L-Theanine: A Unique Functional Amino Acid in Tea, Frontiers in Nutrition, 2022', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9014247/']]
   },
   {
     slug: 'understanding-transparency', category: 'Quality', minutes: '4 min read',
