@@ -32,11 +32,12 @@ the features they back were broken in production:
 - `20261129040000_account_addresses_wishlist.sql` — `customer_addresses`,
   `wishlist_items`.
 
-### Still missing
-
-`campaigns` has no migration anywhere in the repo. `GET /campaigns` degrades to
-an empty list, but creating a campaign from the CMS will fail. Needs a migration
-before the campaign feature is used.
+- `20261217020000_campaigns.sql` — `campaigns`, written on 17 Dec because the
+  table was referenced by the store API and the CMS but no migration had ever
+  created it, so creating a campaign failed. Verified end to end: created from
+  the CMS API (201), read back through `GET /campaigns` (200, one row), rendered
+  on the built site as the top bar and the banner, deleted from the CMS (200),
+  table empty again.
 
 ## Razorpay
 
