@@ -21,6 +21,7 @@ const R = {
   '/journal/the-evening-transition': ['The hour before bed is a handover | NextYou Journal', 'A simple way to close the day and ease into the evening.', 'The hour before bed is a handover.', 'Journal article.'],
   '/journal/inside-circaden': ['Two ingredients, one nightly serving | NextYou Journal', 'What magnesium bisglycinate and L-theanine are, with sources.', 'Two ingredients, one nightly serving.', 'Journal article.'],
   '/journal/understanding-transparency': ['How to read a supplement label | NextYou Journal', 'The parts of a supplement label worth reading slowly, with sources.', 'How to read a supplement label.', 'Journal article.'],
+  '/journal/meet-your-body-clock': ['Meet your body clock | NextYou Journal', 'Why the rhythm of a day matters, and where light fits into the picture.', 'Meet your body clock.', 'Journal article.'],
 };
 const LD = {
   '/': [{ '@context': 'https://schema.org', '@type': 'Organization', name: 'NextYou' }, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'NextYou' }],

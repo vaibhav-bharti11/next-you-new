@@ -38,5 +38,21 @@ export const articles = [
       ['Ask what sits behind a claim', 'A good brand can tell you what a number means and where a document comes from. Ask any company, including us, and expect plain answers.']
     ],
     sources: [['FSSAI Direction on Health Supplements, Nutraceuticals and related regulations, labelling requirements', 'https://www.fssai.gov.in/upload/advisories/2022/03/6243ef28079ceDirection_Nutra_30_03_2022.pdf']]
+  },
+  {
+    slug: 'meet-your-body-clock', category: 'Sleep science', minutes: '4 min read',
+    title: 'Meet your body clock.',
+    intro: 'Why the rhythm of a day matters, and where light fits into the picture.',
+    image: '/assets/editorial-evening-room.jpg', imageAlt: 'A warm bedside light beside a quiet bedroom',
+    sections: [
+      ['The rhythm of a day', 'Sleep is connected to the rhythm of the day around us. Inside the body, circadian rhythms organise patterns over approximately 24 hours. The sleep\u2013wake cycle is one familiar example: a daily movement between being awake and being ready for sleep.'],
+      ['Where light fits in', 'Light is an important cue for that timing. The light and dark cycle influences the body\u2019s release of melatonin, a hormone involved in preparing for sleep. This is why the brightness around you is part of the sleep conversation, alongside how much time you spend in bed.'],
+      ['Sleep pressure is the other half', 'Your body clock is not the whole story. Sleep pressure also builds while you are awake and falls during sleep. These processes work together. Feeling tired, deciding to go to bed and actually falling asleep are related experiences, but they are not interchangeable.'],
+      ['Start with observation', 'A useful place to start is observation. When does your day usually begin? How much daylight do you encounter? Does work regularly run into your intended bedtime? Look for the shape of a typical week before deciding that every evening needs a new routine.'],
+      ['Understanding, not scoring', 'The goal is understanding, not scoring yourself. A missed night or an unusual schedule is information about your circumstances, not a personal failure. If shift work or ongoing sleep problems make timing difficult, individual guidance is more useful than a universal internet rule.'],
+      ['What this explains', 'This explanation describes general physiology. It does not establish that CIRCADEN changes circadian timing or treats a sleep condition.']
+    ],
+    sources: [['National Heart, Lung, and Blood Institute: Your Sleep/Wake Cycle', 'https://www.nhlbi.nih.gov/health/sleep/sleep-wake-cycle']]
   }
 ];
+
