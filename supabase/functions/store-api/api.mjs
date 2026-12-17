@@ -130,7 +130,7 @@ export async function handler(event){try{
       const response=await fetch('https://api.razorpay.com/v1/orders',{method:'POST',headers:{'Authorization':'Basic '+authorization,'Content-Type':'application/json'},body:JSON.stringify({amount,currency:'INR',receipt})});
       const order=await response.json();
       if(!response.ok){const status=response.status;console.error('Razorpay order API failed',status,order?.error?.code||'');return json(status===401?401:500,{error:status===401?'Payment provider authentication failed':'Could not create payment order',code:'PAYMENT_ORDER_FAILED'});}
-      const items=lines.map((line,index)=>({product_id:products[index].id,name:products[index].name,quantity:line.quantity,unit_price_paise:Number(priced.get(products[index].id))}));
+      const items=lines.map((line,index)=>({product_id:products[index].id,name:products[index].name,sku:products[index].sku||'',quantity:line.quantity,unit_price_paise:Number(priced.get(products[index].id))}));
       result(await db.from('orders').insert({status:'pending',payment_status:'unpaid',items,customer,shipping_address:shippingAddress,totals:{subtotal_paise:amount,total_paise:amount,currency:'INR',razorpay_order_id:order.id}}));
       return json(201,{order_id:order.id,amount:order.amount,currency:order.currency});}
     catch(error){console.error('Razorpay order creation failed',error?.name,error?.message);return json(error?.statusCode===401?401:500,{error:error?.statusCode===401?'Payment provider authentication failed':'Could not create payment order',code:'PAYMENT_ORDER_FAILED'});}
