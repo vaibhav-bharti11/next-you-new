@@ -61,3 +61,25 @@ repo can work around it.
 `node supabase/functions/store-api/chain-test.mjs` (needs the function env) runs
 the payment-to-shipment invariants against the real database with only Razorpay's
 HTTP boundary stubbed. 13 checks, all passing.
+
+## Customer accounts are not wired
+
+`/account` renders "Sign-in is not available on this build." because the build
+has no `VITE_FIREBASE_*` values, and `store-api` verifies customer sessions with
+Firebase ID tokens only (`verifyFirebaseToken`). Addresses, wishlist and order
+history all sit behind that. So until the Firebase web app config is added to
+the build environment, customers cannot sign in. The API side is ready: the
+`customers`, `customer_addresses` and `wishlist_items` tables now exist.
+
+## Flipping live checkout on
+
+When the parcel numbers are set and a deploy exists, checkout opens with one
+call, as an owner session:
+
+    PATCH /functions/v1/store-api/admin/settings
+    {"checkout_enabled": true, "preview_mode": false}
+
+`preview_mode` must go false as well, because `create-order` refuses to run
+while preview mode is on. Do it only after
+`node supabase/functions/store-api/chain-test.mjs` passes against the deployed
+function.
