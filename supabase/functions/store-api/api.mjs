@@ -52,6 +52,44 @@ async function previewData(db){const values=await Promise.all([db.from('products
 async function shiprocketRequest(token,path,payload){const response=await fetch('https://apiv2.shiprocket.in/v1/external/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok)throw new HttpError('Shiprocket request failed ('+response.status+'): '+String(data.message||data.errors?.[0]||'Please check Shiprocket setup and order details').slice(0,240),response.status===401?401:502,'SHIPROCKET_ERROR');return data;}
 async function shiprocketToken(){const response=await fetch('https://apiv2.shiprocket.in/v1/external/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:process.env.SHIPROCKET_EMAIL,password:process.env.SHIPROCKET_PASSWORD})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.token)throw new HttpError(response.status===401?'Shiprocket credentials were rejected':'Could not authenticate with Shiprocket',response.status===401?401:502,'SHIPROCKET_AUTH_FAILED');return data.token;}
 
+async function hmacHex(secret,message){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);const digest=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(message)));return Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');}
+function safeEqual(expected,supplied){const a=String(expected||'').toLowerCase(),b=String(supplied||'').toLowerCase();if(a.length!==b.length||!a.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
+export async function razorpayFetchPayment(paymentId){
+  if(!process.env.RAZORPAY_KEY_ID||!process.env.RAZORPAY_KEY_SECRET)fail('Payment provider is not configured',503,'PAYMENT_NOT_CONFIGURED');
+  const credentials=new TextEncoder().encode(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`);
+  let binary='';for(const byte of credentials)binary+=String.fromCharCode(byte);
+  let response;
+  try{response=await fetch('https://api.razorpay.com/v1/payments/'+encodeURIComponent(paymentId),{headers:{'Authorization':'Basic '+globalThis.btoa(binary)}});}
+  catch(error){console.error('Razorpay payment fetch failed',error?.name);fail('Could not reach the payment provider to confirm this payment',502,'PAYMENT_LOOKUP_FAILED');}
+  const payment=await response.json().catch(()=>({}));
+  if(!response.ok){console.error('Razorpay payment fetch rejected',response.status,payment?.error?.code||'');fail('The payment provider did not recognise this payment',response.status===404?404:502,response.status===404?'PAYMENT_NOT_FOUND':'PAYMENT_LOOKUP_FAILED');}
+  return payment;
+}
+export function assertPaymentSettles(payment,order,expectedOrderId){
+  const status=String(payment?.status||'');
+  if(!['captured','authorized'].includes(status))fail('This payment has not been captured yet',409,'PAYMENT_NOT_CAPTURED');
+  if(String(payment?.order_id||'')!==String(expectedOrderId||''))fail('This payment belongs to a different order',409,'PAYMENT_ORDER_MISMATCH');
+  const paid=Number(payment?.amount),due=Number(order?.totals?.total_paise||0);
+  if(!Number.isSafeInteger(paid)||paid!==due)fail('The amount paid does not match the order total',409,'PAYMENT_AMOUNT_MISMATCH');
+  if(String(payment?.currency||'INR').toUpperCase()!=='INR')fail('Unsupported payment currency',409,'PAYMENT_CURRENCY_MISMATCH');
+  return payment;
+}
+export async function confirmPaidOrder(db,orderId,paymentId,source){
+  if(!orderId||!uuid.test(orderId))fail('Invalid order');
+  const claimed=result(await db.from('orders').update({payment_status:'paid',status:'confirmed'}).eq('id',orderId).neq('payment_status','paid').select('id,totals'));
+  if(!claimed||!claimed.length){
+    const current=result(await db.from('orders').select('id,payment_status,status,totals').eq('id',orderId).maybeSingle());
+    if(!current)fail('Payment order was not found',404,'ORDER_NOT_FOUND');
+    const recorded=current.totals?.razorpay_payment_id;
+    if(recorded&&String(recorded)!==String(paymentId))fail('This order is already linked to another payment',409,'PAYMENT_ALREADY_RECORDED');
+    return {order_id:orderId,payment_id:recorded||paymentId,already_confirmed:true,source};
+  }
+  const totals={...(claimed[0].totals||{}),razorpay_payment_id:paymentId,payment_confirmed_by:source||'client'};
+  result(await db.from('orders').update({totals}).eq('id',orderId));
+  try{await autoShipPaidOrder(db,orderId,null);}catch(error){console.error('automatic shipment failed '+JSON.stringify({order_id:orderId,code:error&&error.code,message:error&&error.message}));}
+  return {order_id:orderId,payment_id:paymentId,already_confirmed:false,source};
+}
+
 async function autoShipPaidOrder(db,orderId,createdBy){
   if(!orderId||!uuid.test(orderId))return null;
   const claim=result(await db.from('orders').update({shipment_state:'processing',shipment_error:null}).eq('id',orderId).is('shipment_state',null).select('id'));
@@ -139,19 +177,35 @@ export async function handler(event){try{
     only(body,['razorpay_order_id','razorpay_payment_id','razorpay_signature']);
     const orderId=str(body.razorpay_order_id,100,true),paymentId=str(body.razorpay_payment_id,100,true),signature=str(body.razorpay_signature,256,true);
     if(!process.env.RAZORPAY_KEY_SECRET)fail('Payment provider is not configured',503,'PAYMENT_NOT_CONFIGURED');
-    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(process.env.RAZORPAY_KEY_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-    const digest=new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(`${orderId}|${paymentId}`)));
-    const expected=Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
-    if(!/^[a-f0-9]{64}$/i.test(signature)||expected.length!==signature.length||[...expected].reduce((diff,char,i)=>diff|(char.charCodeAt(0)^signature.toLowerCase().charCodeAt(i)),0)!==0)fail('Payment signature did not match',400,'PAYMENT_SIGNATURE_INVALID');
-    const order=result(await db.from('orders').select('id,payment_status,totals').contains('totals',{razorpay_order_id:orderId}).maybeSingle());
+    const expected=await hmacHex(process.env.RAZORPAY_KEY_SECRET,`${orderId}|${paymentId}`);
+    if(!safeEqual(expected,signature))fail('Payment signature did not match',400,'PAYMENT_SIGNATURE_INVALID');
+    const order=result(await db.from('orders').select('id,payment_status,status,totals').contains('totals',{razorpay_order_id:orderId}).maybeSingle());
     if(!order)fail('Payment order was not found',404,'ORDER_NOT_FOUND');
-    if(order.payment_status==='paid'){
-      if(order.totals.razorpay_payment_id!==paymentId)fail('This order is already linked to another payment',409,'PAYMENT_ALREADY_RECORDED');
-      return json(200,{verified:true,order_id:orderId,payment_id:paymentId});
+    const payment=assertPaymentSettles(await razorpayFetchPayment(paymentId),order,orderId);
+    const confirmed=await confirmPaidOrder(db,order.id,paymentId,'return');
+    return json(200,{verified:true,order_id:orderId,payment_id:paymentId,payment_status:payment.status,already_confirmed:confirmed.already_confirmed});
+  }
+  if(method==='POST'&&path==='/webhook/razorpay'){
+    const raw=String(event.body||'');
+    const supplied=(event.headers&&(event.headers['x-razorpay-signature']||event.headers['X-Razorpay-Signature']))||'';
+    if(!process.env.RAZORPAY_WEBHOOK_SECRET)fail('Webhook secret is not configured',503,'WEBHOOK_NOT_CONFIGURED');
+    const expected=await hmacHex(process.env.RAZORPAY_WEBHOOK_SECRET,raw);
+    if(!safeEqual(expected,supplied))fail('Webhook signature did not match',400,'WEBHOOK_SIGNATURE_INVALID');
+    let payload={};try{payload=JSON.parse(raw||'{}');}catch{fail('Invalid JSON');}
+    const eventName=String(payload.event||'');
+    if(!['payment.captured','order.paid','payment.authorized','payment.failed'].includes(eventName))return json(200,{received:true,ignored:true,event:eventName});
+    const entity=(payload.payload&&(payload.payload.payment&&payload.payload.payment.entity))||{};
+    const razorpayOrderId=String(entity.order_id||(payload.payload&&payload.payload.order&&payload.payload.order.entity&&payload.payload.order.entity.id)||'');
+    if(!razorpayOrderId)return json(200,{received:true,ignored:true,reason:'no order reference'});
+    const order=result(await db.from('orders').select('id,payment_status,status,totals').contains('totals',{razorpay_order_id:razorpayOrderId}).maybeSingle());
+    if(!order)return json(200,{received:true,ignored:true,reason:'order not found'});
+    if(eventName==='payment.failed'){
+      result(await db.from('orders').update({totals:{...(order.totals||{}),last_payment_failure:{payment_id:String(entity.id||''),code:String(entity.error_code||''),description:String(entity.error_description||'').slice(0,200),at:new Date().toISOString()}}}).eq('id',order.id).neq('payment_status','paid'));
+      return json(200,{received:true,event:eventName,order_id:order.id,payment_status:'failed'});
     }
-    result(await db.from('orders').update({payment_status:'paid',status:'confirmed',totals:{...order.totals,razorpay_payment_id:paymentId}}).eq('id',order.id));
-    try{await autoShipPaidOrder(db,order.id,null);}catch(error){console.error('automatic shipment failed '+JSON.stringify({order_id:order.id,code:error&&error.code,message:error&&error.message}));}
-    return json(200,{verified:true,order_id:orderId,payment_id:paymentId});
+    try{assertPaymentSettles(entity,order,razorpayOrderId);}catch(error){console.error('webhook payment did not settle '+JSON.stringify({order_id:order.id,code:error&&error.code,message:error&&error.message}));return json(200,{received:true,event:eventName,ignored:true,reason:error&&error.code||'not settled'});}
+    const confirmed=await confirmPaidOrder(db,order.id,String(entity.id||''),'webhook');
+    return json(200,{received:true,event:eventName,order_id:order.id,already_confirmed:confirmed.already_confirmed});
   }
   if(path.startsWith('/account/addresses')||path.startsWith('/account/wishlist')||/^\/account\/orders\/[0-9a-f-]+$/i.test(path)){
     const c=await customerAuth(db,event);const uid=c.uid;
