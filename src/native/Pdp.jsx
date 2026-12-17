@@ -25,18 +25,16 @@ export default function Pdp({ c, bag, setBag }) {
     force((n) => n + 1);
     if (PRODUCT.id) syncBagProduct({ id: PRODUCT.id, slug: 'circaden', name: c.productName, price_paise: PRODUCT.price_paise });
   }), [c.productName]);
-  const N = 4;
-  const next = () => setI(k => (k + 1) % N);
+  const next = () => setI(k => (k + 1) % slides.length);
   const vid = (src, poster, label) => <video key={src} src={src} poster={poster} muted playsInline autoPlay preload="auto" aria-label={label} onEnded={next} onError={() => setTimeout(next, 4000)} />;
   const slides = [
-    vid('/hero-bottle-d.mp4', '/hero-bottle-d.jpg', 'Circaden bottle on a wooden table, video'),
-    vid('/product-navy.mp4', '/product-navy.jpg', 'Circaden bottle on a stone pedestal, video'),
+    <img key="pack" src="/assets/circaden-pack-clean.png" alt="Circaden bottle in its open presentation box, label showing Magnesium Bisglycinate and L-Theanine" className="pd-contain" />,
     <div key="cap" className="pd-ill-wrap">{vid('/capsule-explainer.mp4', '/capsule-sage.jpg', 'Illustration of a capsule opening, video')}</div>,
-    <img key="pack" src="/box-front.png" alt="Circaden box, front" className="pd-contain" />,
+    <img key="box" src="/box-front.png" alt="Circaden box, front" className="pd-contain" />,
   ];
   // The gallery is local media and never depends on the catalog, so it must not wait for it.
   const shown = slides;
-  useEffect(() => { if (i !== 3) return; const t = setTimeout(next, 5000); return () => clearTimeout(t); }, [i]);
+  useEffect(() => { if (i !== slides.length - 1) return; const t = setTimeout(next, 5000); return () => clearTimeout(t); }, [i]);
   const add = () => addToBag([{ id: PRODUCT.id || 'circaden', product_slug: 'circaden', name: c.productName, price_paise: Number(PRODUCT.price_paise) || 0, quantity: 1 }]);
   return (
     <Shell bag={bag} setBag={setBag}>
