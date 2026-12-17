@@ -96,11 +96,11 @@ export const SEO = {
 // Image registry: every picture and video file shipped with the site. alt overrides the text description wherever the file appears;
 // replacement (a public URL) is shown instead of the file everywhere it appears.
 const MEDIA_FILES = [
-  ['/box-front.png', 'Circaden box, front'], ['/hero-bottle-d.jpg', 'Home hero poster, desktop'], ['/hero-bottle-m.jpg', 'Home hero poster, mobile'], ['/hero-bottle-d.mp4', 'Home hero video, desktop'], ['/hero-bottle-m.mp4', 'Home hero video, mobile'],
+  ['/box-front.png', 'Circaden box, front'], 
   ['/circaden-ambient-loop.mp4', 'Ambient background loop'], ['/capsule-explainer.mp4', 'Capsule explainer video'], ['/capsule-explainer.jpg', 'Capsule explainer poster'], ['/capsule-sage.jpg', 'Capsule on sage, product page'],
   ['/discover-head.mp4', 'Discover card video'], ['/discover-head.jpg', 'Discover card poster'], ['/evening-room.jpg', 'A softly lit bedside lamp in a dark bedroom'], ['/evening-books.jpg', 'Books and glasses on a bedside table'],
   ['/assets/eve-bedside2.webp', 'A bedside table with a warm lamp and a glass of water at dusk'], ['/assets/eve-capsule1.webp', 'Two capsules on a sage ceramic dish beside a sprig of leaves'], ['/assets/eve-window2.webp', 'A bedroom window at blue hour with a plant on the sill'], ['/hero-scene.jpg', 'The Circaden pack on an oak table in warm light'], ['/assets/eve-bed1.webp', 'An open book and reading glasses on linen bedding'],
-  ['/product-navy.jpg', 'Circaden bottle on a stone pedestal'], ['/product-navy.mp4', 'Product video, stone pedestal'],
+  ['/product-navy.jpg', 'Circaden bottle on a stone pedestal'],
   ['/ed-capsule.jpg', 'Learn menu: Circaden basics'], ['/ed-bedside.jpg', 'Learn menu: The evening transition'], ['/assets/circaden-open-box.png', 'Learn menu: Inside Circaden'], ['/ed-window.jpg', 'Learn menu: Understanding transparency'],
   ['/sci-minerals.jpg', 'Coarse mineral salt crystals, a glass of water and green sage leaves on pale stone'], ['/basics-evening.jpg', 'A ceramic carafe, a glass of water and a folded linen cloth on a bedside table at dusk'], ['/quality-notebook.jpg', 'A blank notebook, a pen and a jar of water on linen'], ['/story-lake.jpg', 'A misty lake at dusk'],
   ['/jr-corner.jpg', 'A wind-down corner'], ['/jr-leaf.jpg', 'A leaf in close-up'], ['/jr-water.jpg', 'A water pitcher'],
