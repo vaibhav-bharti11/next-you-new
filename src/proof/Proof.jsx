@@ -57,8 +57,8 @@ export default function Proof() {
 
       <main id="main">
         <section className="sd-hero">
-          <video className="sd-hv sd-hv-d" src="/circaden-product-hero.mp4" poster="/circaden-product-hero-poster.jpg" muted loop playsInline autoPlay preload="auto" aria-hidden="true" />
-          <video className="sd-hv sd-hv-m" src="/circaden-product-hero.mp4" poster="/circaden-product-hero-poster.jpg" muted loop playsInline autoPlay preload="auto" aria-hidden="true" />
+          <video className="sd-hv sd-hv-d" src="/circaden-hero.mp4" poster="/circaden-hero-poster.jpg" muted loop playsInline autoPlay preload="metadata" aria-hidden="true" />
+          <video className="sd-hv sd-hv-m" src="/circaden-hero.mp4" poster="/circaden-hero-poster.jpg" muted loop playsInline autoPlay preload="metadata" aria-hidden="true" />
           <div className="sd-hero-in">
             <h1>{H.heroTitle}</h1>
             <p>{H.heroSub}</p>

@@ -97,6 +97,7 @@ export const SEO = {
 // replacement (a public URL) is shown instead of the file everywhere it appears.
 const MEDIA_FILES = [
   ['/box-front.png', 'Circaden box, front'], 
+  ['/circaden-hero.mp4', 'Homepage hero film: the CIRCADEN pack on oak in warm light'], ['/circaden-hero-poster.jpg', 'Homepage hero film poster, the first frame of the film'],
   ['/circaden-ambient-loop.mp4', 'Ambient background loop'], ['/capsule-explainer.mp4', 'Capsule explainer video'], ['/capsule-explainer.jpg', 'Capsule explainer poster'], ['/capsule-sage.jpg', 'Capsule on sage, product page'],
   ['/discover-head.mp4', 'Discover card video'], ['/discover-head.jpg', 'Discover card poster'], ['/evening-room.jpg', 'A softly lit bedside lamp in a dark bedroom'], ['/evening-books.jpg', 'Books and glasses on a bedside table'],
   ['/assets/eve-bedside2.webp', 'A bedside table with a warm lamp and a glass of water at dusk'], ['/assets/eve-capsule1.webp', 'Two capsules on a sage ceramic dish beside a sprig of leaves'], ['/assets/eve-window2.webp', 'A bedroom window at blue hour with a plant on the sill'], ['/hero-scene.jpg', 'The Circaden pack on an oak table in warm light'], ['/assets/eve-bed1.webp', 'An open book and reading glasses on linen bedding'],
