@@ -288,6 +288,22 @@
 .sd-twin-b img.sd-twin-bgb{position:absolute}
 .sd-twin-a .sd-twin-bg{filter:brightness(.85) saturate(1)!important;object-position:50% 70%}
 .sd-twin-a::after{content:"";position:absolute;inset:0;background:rgba(8,18,10,.35)}.sd-twin-a>*{z-index:2}.sd-twin-a::after{z-index:1}
+
+/* Keep the formula CTA and serving card clear of the product media at tablet widths. */
+@media (min-width:760px) and (max-width:1000px){
+ .sd-glass{min-height:0;padding:48px 20px}
+ .sd-panel{grid-template-columns:minmax(0,1fr);gap:28px;max-width:760px;padding:36px}
+ .sd-copy,.sd-bottle{min-width:0}
+ .sd-glass h2{max-width:16ch;font-size:clamp(36px,5vw,48px)}
+ .sd-stat{box-sizing:border-box;width:min(100%,360px);max-width:100%;margin-top:22px}
+ .sd-bottle{height:auto}
+ .sd-capv video{aspect-ratio:16/9;max-height:460px}
+}
+@media (min-width:1001px){
+ .sd-panel{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:40px}
+ .sd-copy,.sd-bottle{min-width:0}
+ .sd-stat{box-sizing:border-box;width:min(100%,340px);max-width:100%}
+}
 @media(min-width:1001px){.sd-twin-b .sd-twin-box{width:190px}}
 .sd-twin-a>.sd-twin-bg{z-index:0!important}.sd-twin-a::after{z-index:1}.sd-twin-a>*:not(.sd-twin-bg){z-index:2}
 
