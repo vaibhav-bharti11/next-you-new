@@ -34,7 +34,8 @@ export default function Pdp({ c, bag, setBag }) {
     <div key="cap" className="pd-ill-wrap">{vid('/capsule-explainer.mp4', '/capsule-sage.jpg', 'Illustration of a capsule opening, video')}</div>,
     <img key="pack" src="/box-front.png" alt="Circaden box, front" className="pd-contain" />,
   ];
-  const shown = !PRODUCT.ready && !late ? [<div key="ph" className="pd-ph" aria-hidden="true" />] : slides;
+  // The gallery is local media and never depends on the catalog, so it must not wait for it.
+  const shown = slides;
   useEffect(() => { if (i !== 3) return; const t = setTimeout(next, 5000); return () => clearTimeout(t); }, [i]);
   const add = () => addToBag([{ id: PRODUCT.id || 'circaden', product_slug: 'circaden', name: c.productName, price_paise: Number(PRODUCT.price_paise) || 0, quantity: 1 }]);
   return (
