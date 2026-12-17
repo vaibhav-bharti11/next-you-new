@@ -6,3 +6,6 @@ tmp/
 !.env.example
 !.env.supabase.example
 !.env.hosting.example
+
+# Local Netlify folder
+.netlify
