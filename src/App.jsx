@@ -10,7 +10,7 @@ export default function App() {
   const [, tick] = useState(0);
   useEffect(() => { const off = subscribe(() => tick((n) => n + 1)); loadSite(); return off; }, []);
   const path = window.location.pathname.replace(/\/$/, '') || '/';
-  const ALIAS = { '/questions': '/faq', '/privacy': '/privacy-policy', '/terms': '/terms-conditions' };
+  const ALIAS = { '/questions': '/faq', '/privacy': '/privacy-policy', '/terms': '/terms-conditions', '/shop': '/products', '/store': '/products', '/cart': '/products', '/bag': '/products', '/checkout': '/products', '/collections': '/products' };
   if (ALIAS[path]) { if (typeof window !== 'undefined') window.location.replace(ALIAS[path]); return null; }
   if (path === '/proof' || path === '/') return <Proof />;
   if (path === '/cms') { window.location.replace('/admin'); return null; }
