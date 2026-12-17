@@ -90,6 +90,18 @@ export async function confirmPaidOrder(db,orderId,paymentId,source){
   return {order_id:orderId,payment_id:paymentId,already_confirmed:false,source};
 }
 
+export function shiprocketPackage(env=process.env){
+  const num=key=>{const value=Number(env&&env[key]);return Number.isFinite(value)&&value>0?value:null;};
+  const dims=[num('SHIPROCKET_LENGTH_CM'),num('SHIPROCKET_BREADTH_CM'),num('SHIPROCKET_HEIGHT_CM')];
+  return {weight:num('SHIPROCKET_WEIGHT_KG'),dimensions:dims.every(Boolean)?dims:null};
+}
+export function buildShiprocketPayload(order,pkg){
+  const name=String(order.customer.name).trim().split(/\s+/),first=name.shift()||'Customer',last=name.join(' ');
+  const phone=String(order.customer.phone).replace(/\D/g,'').slice(-10),address=order.shipping_address,totals=order.totals||{};
+  const body={order_id:BigInt('0x'+order.id.replace(/-/g,'')).toString(),order_date:new Date(order.created_at).toISOString().slice(0,16).replace('T',' '),pickup_location:process.env.SHIPROCKET_PICKUP_LOCATION,billing_customer_name:first,billing_last_name:last,billing_address:address.line1,billing_address_2:address.line2||'',billing_city:address.city,billing_pincode:Number(address.pincode),billing_state:address.state,billing_country:'India',billing_email:order.customer.email,billing_phone:phone,shipping_is_billing:true,order_items:(order.items||[]).map(item=>({name:item.name,sku:item.sku||item.product_id,units:Number(item.quantity),selling_price:Math.round(Number(item.unit_price_paise||0)/100),discount:0,tax:'',hsn:''})),payment_method:'Prepaid',shipping_charges:0,giftwrap_charges:0,transaction_charges:0,total_discount:0,sub_total:Math.round(Number(totals.total_paise||0)/100),weight:pkg.weight};
+  if(pkg.dimensions){body.length=pkg.dimensions[0];body.breadth=pkg.dimensions[1];body.height=pkg.dimensions[2];}
+  return body;
+}
 async function autoShipPaidOrder(db,orderId,createdBy){
   if(!orderId||!uuid.test(orderId))return null;
   const claim=result(await db.from('orders').update({shipment_state:'processing',shipment_error:null}).eq('id',orderId).is('shipment_state',null).select('id'));
@@ -101,7 +113,7 @@ async function autoShipPaidOrder(db,orderId,createdBy){
 
       
       if(!process.env.SHIPROCKET_EMAIL||!process.env.SHIPROCKET_PASSWORD||!process.env.SHIPROCKET_PICKUP_LOCATION)fail('Shiprocket credentials and pickup location are not configured',503,'SHIPROCKET_NOT_CONFIGURED');
-      const dimensionKeys=['SHIPROCKET_LENGTH_CM','SHIPROCKET_BREADTH_CM','SHIPROCKET_HEIGHT_CM','SHIPROCKET_WEIGHT_KG'],dimensions=dimensionKeys.map(key=>Number(process.env[key]));if(dimensions.some(value=>!Number.isFinite(value)||value<=0))fail('Shiprocket parcel dimensions and weight must be configured',503,'SHIPROCKET_PACKAGE_NOT_CONFIGURED');
+      const pkg=shiprocketPackage();if(!pkg.weight)fail('Shiprocket parcel weight must be configured',503,'SHIPROCKET_WEIGHT_NOT_CONFIGURED');
       const order=result(await db.from('orders').select('id,number,status,payment_status,items,totals,customer,shipping_address,created_at').eq('id',orderId).single());
       if(order.payment_status!=='paid'||!['confirmed','processing'].includes(order.status))fail('Only paid orders can be sent to Shiprocket',409,'ORDER_NOT_READY');
       if(!order.customer?.name||!order.customer?.email||!order.customer?.phone||!order.shipping_address?.pincode)fail('This order has no complete delivery address',409,'DELIVERY_ADDRESS_REQUIRED');
@@ -112,7 +124,7 @@ async function autoShipPaidOrder(db,orderId,createdBy){
       if(!meta.shipment_id){
         const totalRupees=Math.round(Number(totals.total_paise||0)/100);if(totalRupees<1)fail('Order total is invalid for Shiprocket',409,'INVALID_ORDER_TOTAL');
         const ref=BigInt('0x'+order.id.replace(/-/g,'')).toString();
-        const payload={order_id:ref,order_date:new Date(order.created_at).toISOString().slice(0,16).replace('T',' '),pickup_location:process.env.SHIPROCKET_PICKUP_LOCATION,billing_customer_name:first,billing_last_name:last,billing_address:addressLine.line1,billing_address_2:addressLine.line2||'',billing_city:addressLine.city,billing_pincode:Number(addressLine.pincode),billing_state:addressLine.state,billing_country:'India',billing_email:order.customer.email,billing_phone:phone,shipping_is_billing:true,order_items:(order.items||[]).map(item=>({name:item.name,sku:item.sku||item.product_id,units:Number(item.quantity),selling_price:Math.round(Number(item.unit_price_paise||0)/100),discount:0,tax:'',hsn:''})),payment_method:'Prepaid',shipping_charges:0,giftwrap_charges:0,transaction_charges:0,total_discount:0,sub_total:totalRupees,length:dimensions[0],breadth:dimensions[1],height:dimensions[2],weight:dimensions[3]};
+        const payload=buildShiprocketPayload(order,pkg);
         const created=await shiprocketRequest(token,'orders/create/adhoc',payload);meta.order_id=created.order_id;meta.shipment_id=created.shipment_id;if(!meta.shipment_id)fail('Shiprocket did not return a shipment ID',502,'SHIPROCKET_INVALID_RESPONSE');
         result(await db.from('orders').update({totals:{...totals,shiprocket:meta}}).eq('id',orderId));
       }
@@ -262,7 +274,7 @@ export async function handler(event){try{
     if(shiprocketMatch&&method==='POST'){
       requireRole(adminUser,['owner','admin','fulfillment']);only(body,[]);const orderId=shiprocketMatch[1];if(!uuid.test(orderId))fail('Invalid order');
       if(!process.env.SHIPROCKET_EMAIL||!process.env.SHIPROCKET_PASSWORD||!process.env.SHIPROCKET_PICKUP_LOCATION)fail('Shiprocket credentials and pickup location are not configured',503,'SHIPROCKET_NOT_CONFIGURED');
-      const dimensionKeys=['SHIPROCKET_LENGTH_CM','SHIPROCKET_BREADTH_CM','SHIPROCKET_HEIGHT_CM','SHIPROCKET_WEIGHT_KG'],dimensions=dimensionKeys.map(key=>Number(process.env[key]));if(dimensions.some(value=>!Number.isFinite(value)||value<=0))fail('Shiprocket parcel dimensions and weight must be configured',503,'SHIPROCKET_PACKAGE_NOT_CONFIGURED');
+      const pkg=shiprocketPackage();if(!pkg.weight)fail('Shiprocket parcel weight must be configured',503,'SHIPROCKET_WEIGHT_NOT_CONFIGURED');
       const order=result(await db.from('orders').select('id,number,status,payment_status,items,totals,customer,shipping_address,created_at').eq('id',orderId).single());
       if(order.payment_status!=='paid'||!['confirmed','processing'].includes(order.status))fail('Only paid orders can be sent to Shiprocket',409,'ORDER_NOT_READY');
       if(!order.customer?.name||!order.customer?.email||!order.customer?.phone||!order.shipping_address?.pincode)fail('This order has no complete delivery address',409,'DELIVERY_ADDRESS_REQUIRED');
@@ -273,7 +285,7 @@ export async function handler(event){try{
       if(!meta.shipment_id){
         const totalRupees=Math.round(Number(totals.total_paise||0)/100);if(totalRupees<1)fail('Order total is invalid for Shiprocket',409,'INVALID_ORDER_TOTAL');
         const ref=BigInt('0x'+order.id.replace(/-/g,'')).toString();
-        const payload={order_id:ref,order_date:new Date(order.created_at).toISOString().slice(0,16).replace('T',' '),pickup_location:process.env.SHIPROCKET_PICKUP_LOCATION,billing_customer_name:first,billing_last_name:last,billing_address:addressLine.line1,billing_address_2:addressLine.line2||'',billing_city:addressLine.city,billing_pincode:Number(addressLine.pincode),billing_state:addressLine.state,billing_country:'India',billing_email:order.customer.email,billing_phone:phone,shipping_is_billing:true,order_items:(order.items||[]).map(item=>({name:item.name,sku:item.sku||item.product_id,units:Number(item.quantity),selling_price:Math.round(Number(item.unit_price_paise||0)/100),discount:0,tax:'',hsn:''})),payment_method:'Prepaid',shipping_charges:0,giftwrap_charges:0,transaction_charges:0,total_discount:0,sub_total:totalRupees,length:dimensions[0],breadth:dimensions[1],height:dimensions[2],weight:dimensions[3]};
+        const payload=buildShiprocketPayload(order,pkg);
         const created=await shiprocketRequest(token,'orders/create/adhoc',payload);meta.order_id=created.order_id;meta.shipment_id=created.shipment_id;if(!meta.shipment_id)fail('Shiprocket did not return a shipment ID',502,'SHIPROCKET_INVALID_RESPONSE');
         result(await db.from('orders').update({totals:{...totals,shiprocket:meta}}).eq('id',orderId));
       }

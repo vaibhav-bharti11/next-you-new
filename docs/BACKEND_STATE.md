@@ -15,10 +15,30 @@ Function secrets present: `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
 `RAZORPAY_WEBHOOK_SECRET`, `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`,
 `SHIPROCKET_PICKUP_LOCATION`.
 
-Not yet set: `SHIPROCKET_LENGTH_CM`, `SHIPROCKET_BREADTH_CM`,
-`SHIPROCKET_HEIGHT_CM`, `SHIPROCKET_WEIGHT_KG`. Until they are, a paid order
-records `shipment_state = failed` with "parcel dimensions and weight must be
-configured" instead of shipping.
+Package config: `SHIPROCKET_WEIGHT_KG` is required. `SHIPROCKET_LENGTH_CM`,
+`SHIPROCKET_BREADTH_CM` and `SHIPROCKET_HEIGHT_CM` are optional — set them and the
+adhoc payload carries dimensions, leave them out and it sends declared weight
+only, which Shiprocket prices on. The path fails closed only when the weight is
+missing, because that genuinely cannot be priced.
+Dry run: `node supabase/functions/store-api/shiprocket-dry-run.mjs` prints the
+exact body it would post, using a real order from the database, without creating
+anything in Shiprocket.
+
+### Wallet, top-up and what an AWB needs
+
+- Minimum top-up is **Rs 500, in multiples of Rs 100**. Source: Shiprocket
+  support, both modified 24 Jun 2024 —
+  support.shiprocket.in/support/solutions/articles/43000660009 and
+  .../43000477892. "Add Rs 100" is not a thing the recharge form accepts.
+- There is no fixed balance threshold published by Shiprocket for AWB
+  assignment: the wallet must cover that shipment's charge. The Rs 100 figure
+  comes from a third-party seller guide, not from Shiprocket.
+- Live quote for the real lane, pickup 110062 to delivery 248001 at 0.35 kg,
+  requested with weight only and no dimensions: Shadowfax Surface Rs 98.72,
+  Instant pickup Shadowfax Rs 102.25, Amazon Prepaid Surface 500g Rs 98.72,
+  Delhivery Air Rs 125.72, all at charge weight 0.5 kg. So one AWB needs about
+  Rs 99 to Rs 126 of balance, and a Rs 500 top-up covers about four to five
+  shipments.
 
 ### Migrations applied by hand on 17 Dec
 
