@@ -62,14 +62,24 @@ repo can work around it.
 the payment-to-shipment invariants against the real database with only Razorpay's
 HTTP boundary stubbed. 13 checks, all passing.
 
-## Customer accounts are not wired
+## Customer accounts
 
-`/account` renders "Sign-in is not available on this build." because the build
-has no `VITE_FIREBASE_*` values, and `store-api` verifies customer sessions with
-Firebase ID tokens only (`verifyFirebaseToken`). Addresses, wishlist and order
-history all sit behind that. So until the Firebase web app config is added to
-the build environment, customers cannot sign in. The API side is ready: the
-`customers`, `customer_addresses` and `wishlist_items` tables now exist.
+Firebase project `nextyou-c2242`, web app `1:328923660474:web:e511c45f22e11cb6690283`.
+The public client config belongs in the build environment and in `.env.example`
+(it is not a secret):
+
+    VITE_FIREBASE_API_KEY=AIzaSyAcpP_kmpW6H5_Mv-ibbVr9CNnIocU2Fm4
+    VITE_FIREBASE_AUTH_DOMAIN=nextyou-c2242.firebaseapp.com
+    VITE_FIREBASE_PROJECT_ID=nextyou-c2242
+    VITE_FIREBASE_APP_ID=1:328923660474:web:e511c45f22e11cb6690283
+
+`store-api` verifies customer sessions with Firebase ID tokens, so without these
+values `/account` says "Sign-in is not available on this build." A build with
+them renders the real sign-in form. Netlify already carries all four on the site.
+
+Proven end to end against the live database: sign-up, sign-in, `/account/me`,
+add and read an address, save and read a wishlist item, an order in history with
+its tracking link, then the test customer and every row deleted.
 
 ## Flipping live checkout on
 
