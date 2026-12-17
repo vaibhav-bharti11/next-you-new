@@ -136,7 +136,7 @@ export default function Shell({ children, bag, setBag }) {
           <strong>Delivery details</strong>
           <label>Full name<input autoComplete="name" required maxLength="120" value={delivery.name} onChange={e => setDelivery({ ...delivery, name: e.target.value })} /></label>
           <label>Email<input type="email" autoComplete="email" required maxLength="254" value={delivery.email} onChange={e => setDelivery({ ...delivery, email: e.target.value })} /></label>
-          <label>Phone<input type="tel" autoComplete="tel" inputMode="tel" pattern="[+0-9 ()-]{10,20}" required value={delivery.phone} onChange={e => setDelivery({ ...delivery, phone: e.target.value })} /></label>
+          <label>Phone<input type="tel" autoComplete="tel" inputMode="tel" pattern="[+0-9 ()\-]{10,20}" required value={delivery.phone} onChange={e => setDelivery({ ...delivery, phone: e.target.value })} /></label>
           <label>Address line 1<input autoComplete="address-line1" required maxLength="200" value={delivery.line1} onChange={e => setDelivery({ ...delivery, line1: e.target.value })} /></label>
           <label>Address line 2<input autoComplete="address-line2" maxLength="200" value={delivery.line2} onChange={e => setDelivery({ ...delivery, line2: e.target.value })} /></label>
           <div className="nx-delivery-grid"><label>City<input autoComplete="address-level2" required maxLength="100" value={delivery.city} onChange={e => setDelivery({ ...delivery, city: e.target.value })} /></label><label>State<input autoComplete="address-level1" required maxLength="100" value={delivery.state} onChange={e => setDelivery({ ...delivery, state: e.target.value })} /></label></div>
