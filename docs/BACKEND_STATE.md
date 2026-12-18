@@ -15,14 +15,36 @@ Function secrets present: `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
 `RAZORPAY_WEBHOOK_SECRET`, `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`,
 `SHIPROCKET_PICKUP_LOCATION`.
 
-Package config: `SHIPROCKET_WEIGHT_KG` is required. `SHIPROCKET_LENGTH_CM`,
-`SHIPROCKET_BREADTH_CM` and `SHIPROCKET_HEIGHT_CM` are optional — set them and the
-adhoc payload carries dimensions, leave them out and it sends declared weight
-only, which Shiprocket prices on. The path fails closed only when the weight is
-missing, because that genuinely cannot be priced.
+Package config: **all four are required** — `SHIPROCKET_LENGTH_CM`,
+`SHIPROCKET_BREADTH_CM`, `SHIPROCKET_HEIGHT_CM` and `SHIPROCKET_WEIGHT_KG`. The
+shipment path fails closed with `SHIPROCKET_PACKAGE_NOT_CONFIGURED` if any is
+missing, and that is deliberate.
+
+Do not relax this on the strength of a serviceability call. Shiprocket's own API
+documentation for `POST /v1/external/orders/create/adhoc` marks all four as
+required, verbatim from the parameter table at
+https://www.postman.com/shiprocketdev/shiprocket-dev-s-public-workspace/request/7odsdps/create-order
+
+    length  | YES | float | The length of the item in cms. Must be more than 0.5.
+    breadth | YES | float | The breadth of the item in cms. Must be more than 0.5.
+    height  | YES | float | The height of the item in cms. Must be more than 0.5.
+    weight  | YES | float | The weight of the item in kgs. Must be more than 0.
+
+The serviceability and rate endpoint (`GET /courier/serviceability/`) does accept
+weight alone, which is what made a weight-only order look safe. It is not: an
+order without dimensions is rejected.
+
+Charge risk if dimensions were wrong or missing: Shiprocket bills on the higher
+of entered weight and volumetric weight, `(L x B x H) / 5000` in cm, with 0.5 kg
+the system minimum, and reconciles the real charged weight afterwards
+(support.shiprocket.in/support/solutions/articles/43000664201: "Applied Weight:
+It is higher of two weights... on which the shipping charges are calculated").
+Under-declaring dimensions understates the quote and shows up later as a weight
+discrepancy.
+
 Dry run: `node supabase/functions/store-api/shiprocket-dry-run.mjs` prints the
-exact body it would post, using a real order from the database, without creating
-anything in Shiprocket.
+exact body the path would post, using a real order from the database, without
+creating anything in Shiprocket.
 
 ### Wallet, top-up and what an AWB needs
 

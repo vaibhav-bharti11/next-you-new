@@ -3,9 +3,11 @@
 // calls Shiprocket's write endpoints: no order is created, no AWB is assigned.
 //
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... SHIPROCKET_PICKUP_LOCATION=work \
-//   SHIPROCKET_WEIGHT_KG=0.35 node supabase/functions/store-api/shiprocket-dry-run.mjs
+//   SHIPROCKET_WEIGHT_KG=0.35 SHIPROCKET_LENGTH_CM=12 SHIPROCKET_BREADTH_CM=9 \
+//   SHIPROCKET_HEIGHT_CM=9 node supabase/functions/store-api/shiprocket-dry-run.mjs
 //
-// Optional: SHIPROCKET_LENGTH_CM, SHIPROCKET_BREADTH_CM, SHIPROCKET_HEIGHT_CM.
+// All four are required: SHIPROCKET_LENGTH_CM, SHIPROCKET_BREADTH_CM,
+// SHIPROCKET_HEIGHT_CM (each above 0.5) and SHIPROCKET_WEIGHT_KG (above 0).
 import {createClient} from '@supabase/supabase-js';
 import {shiprocketPackage, buildShiprocketPayload} from './api.mjs';
 
@@ -19,7 +21,7 @@ const {data:order,error}=await db.from('orders')
 if(error){console.error('No order to dry run against:',error.message);process.exit(1);}
 
 const pkg=shiprocketPackage(env);
-if(!pkg.weight){console.error('SHIPROCKET_WEIGHT_KG is not set, the real path would fail closed here');process.exit(1);}
+if(!pkg.weight||!pkg.dimensions){console.error('Length, breadth, height and weight must all be set; the real path would fail closed here');process.exit(1);}
 
 const payload=buildShiprocketPayload(order,pkg);
 console.log(JSON.stringify({

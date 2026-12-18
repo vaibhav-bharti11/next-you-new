@@ -90,6 +90,9 @@ export async function confirmPaidOrder(db,orderId,paymentId,source){
   return {order_id:orderId,payment_id:paymentId,already_confirmed:false,source};
 }
 
+// Shiprocket's Create Order API requires length, breadth, height (each > 0.5 cm)
+// and weight (> 0 kg). All four must be configured: a serviceability quote needs
+// weight only, an order does not.
 export function shiprocketPackage(env=process.env){
   const num=key=>{const value=Number(env&&env[key]);return Number.isFinite(value)&&value>0?value:null;};
   const dims=[num('SHIPROCKET_LENGTH_CM'),num('SHIPROCKET_BREADTH_CM'),num('SHIPROCKET_HEIGHT_CM')];
@@ -113,7 +116,7 @@ async function autoShipPaidOrder(db,orderId,createdBy){
 
       
       if(!process.env.SHIPROCKET_EMAIL||!process.env.SHIPROCKET_PASSWORD||!process.env.SHIPROCKET_PICKUP_LOCATION)fail('Shiprocket credentials and pickup location are not configured',503,'SHIPROCKET_NOT_CONFIGURED');
-      const pkg=shiprocketPackage();if(!pkg.weight)fail('Shiprocket parcel weight must be configured',503,'SHIPROCKET_WEIGHT_NOT_CONFIGURED');
+      const pkg=shiprocketPackage();if(!pkg.weight||!pkg.dimensions)fail('Shiprocket parcel dimensions and weight must be configured',503,'SHIPROCKET_PACKAGE_NOT_CONFIGURED');
       const order=result(await db.from('orders').select('id,number,status,payment_status,items,totals,customer,shipping_address,created_at').eq('id',orderId).single());
       if(order.payment_status!=='paid'||!['confirmed','processing'].includes(order.status))fail('Only paid orders can be sent to Shiprocket',409,'ORDER_NOT_READY');
       if(!order.customer?.name||!order.customer?.email||!order.customer?.phone||!order.shipping_address?.pincode)fail('This order has no complete delivery address',409,'DELIVERY_ADDRESS_REQUIRED');
@@ -274,7 +277,7 @@ export async function handler(event){try{
     if(shiprocketMatch&&method==='POST'){
       requireRole(adminUser,['owner','admin','fulfillment']);only(body,[]);const orderId=shiprocketMatch[1];if(!uuid.test(orderId))fail('Invalid order');
       if(!process.env.SHIPROCKET_EMAIL||!process.env.SHIPROCKET_PASSWORD||!process.env.SHIPROCKET_PICKUP_LOCATION)fail('Shiprocket credentials and pickup location are not configured',503,'SHIPROCKET_NOT_CONFIGURED');
-      const pkg=shiprocketPackage();if(!pkg.weight)fail('Shiprocket parcel weight must be configured',503,'SHIPROCKET_WEIGHT_NOT_CONFIGURED');
+      const pkg=shiprocketPackage();if(!pkg.weight||!pkg.dimensions)fail('Shiprocket parcel dimensions and weight must be configured',503,'SHIPROCKET_PACKAGE_NOT_CONFIGURED');
       const order=result(await db.from('orders').select('id,number,status,payment_status,items,totals,customer,shipping_address,created_at').eq('id',orderId).single());
       if(order.payment_status!=='paid'||!['confirmed','processing'].includes(order.status))fail('Only paid orders can be sent to Shiprocket',409,'ORDER_NOT_READY');
       if(!order.customer?.name||!order.customer?.email||!order.customer?.phone||!order.shipping_address?.pincode)fail('This order has no complete delivery address',409,'DELIVERY_ADDRESS_REQUIRED');
